@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://bb26ggbrqgma3"]
+
+[ext_resource type="Script" uid="uid://chysuyg886vtv" path="res://addons/GDScript-linter/main/style_scanner.gd" id="1_irj0u"]
+[ext_resource type="Script" uid="uid://c5qbslsv2vq1f" path="res://addons/GDScript-linter/linter/linter.gd" id="2_nkj86"]
+
+[node name="StyleScanner" type="VBoxContainer" unique_id=854361769]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_irj0u")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1024226449]
+layout_mode = 2
+
+[node name="Rescan_Button" type="Button" parent="HBoxContainer" unique_id=2126657162]
+layout_mode = 2
+text = "Rescan"
+
+[node name="Info_Label" type="Label" parent="HBoxContainer" unique_id=1363288601]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="TextEdit" type="TextEdit" parent="." unique_id=550914132]
+layout_mode = 2
+placeholder_text = "Filter"
+scroll_fit_content_height = true
+
+[node name="Tree" type="Tree" parent="." unique_id=85159999]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 4
+column_titles_visible = true
+hide_root = true
+
+[node name="Linter" type="Node" parent="." unique_id=2124163250]
+script = ExtResource("2_nkj86")
+
+[connection signal="pressed" from="HBoxContainer/Rescan_Button" to="." method="_on_rescan_button_pressed"]
+[connection signal="item_activated" from="Tree" to="." method="_on_tree_item_activated"]

@@ -1,0 +1,87 @@
+@tool
+extends VBoxContainer
+
+const Linter = preload("../linter/linter.gd")
+const TITLES = ["file", "line", "member", "description"]
+const WIDTHS = [150, -80, -120, 100]
+const ROOT_INDEX = 0
+const ROOT_TITLE = TITLES[ROOT_INDEX]
+
+@onready var tree: Tree = $Tree
+@onready var linter: Linter = $Linter
+@onready var info_label: Label = $HBoxContainer/Info_Label
+
+var _file_to_item: Dictionary[String, TreeItem]
+
+func _ready() -> void:
+	_init_tree()
+
+func _init_tree() -> void:
+	if not tree.get_root():
+		tree.create_item()
+	tree.columns = TITLES.size()
+	for i in range(WIDTHS.size()):
+		tree.set_column_custom_minimum_width(i, absi(WIDTHS[i]))
+		tree.set_column_expand(i, WIDTHS[i] > 0)
+	for i in range(TITLES.size()):
+		var title: String = TITLES[i]
+		tree.set_column_title(i, title.to_upper())
+
+func scan_files() -> void:
+	_clean_tree()
+	_add_items(linter.lint_directory())
+	#_add_items(linter.lint_directory("res://cards/scripts/"))
+
+func _clean_tree() -> void:
+	_file_to_item.clear()
+	tree.clear()
+	tree.create_item()
+
+func _get_root_entry(key: String) -> TreeItem:
+	if not key: return null
+	if _file_to_item.has(key): return _file_to_item[key]
+	var result := tree.create_item()
+	result.set_text(ROOT_INDEX, key)
+	_file_to_item[key] = result
+	return result
+
+func _add_items(arr: Array[Dictionary]) -> void:
+	for dict in arr:
+		var file_item := _get_root_entry(dict.get(ROOT_TITLE, ""))
+		if not file_item: continue
+		
+		var file_name: String = dict.get(ROOT_TITLE, "")
+		file_name = file_name.get_slice("/", file_name.get_slice_count("/") - 1)
+		var current_item := tree.create_item(file_item)
+		#current_item.set_text_alignment(0, HORIZONTAL_ALIGNMENT_RIGHT)
+		current_item.set_text(ROOT_INDEX, file_name)
+		current_item.set_custom_color(ROOT_INDEX, _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6)))
+		
+		for key in dict:
+			if key == ROOT_TITLE: continue
+			var i := TITLES.find(key)
+			if i < 0: continue
+			current_item.set_text(i, str(dict[key]))
+	info_label.text = "Found %d violations in %d files" % [arr.size(), _file_to_item.size()]
+	info_label.modulate = _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
+
+func _editor_color(color_name: String, fallback: Color) -> Color:
+	var theme: Theme = EditorInterface.get_editor_theme()
+	if theme and theme.has_color(color_name, "Editor"):
+		return theme.get_color(color_name, "Editor")
+	return fallback
+
+func _on_rescan_button_pressed() -> void:
+	scan_files()
+
+func _on_tree_item_activated() -> void:
+	var item := tree.get_selected()
+	var line_text := item.get_text(TITLES.find("line"))
+	while not FileAccess.file_exists(item.get_text(ROOT_INDEX)):
+		item = item.get_parent()
+		if not item: return
+	var script := load(item.get_text(ROOT_INDEX))
+	if script is not Script: return
+	if line_text.is_valid_int():
+		EditorInterface.edit_script(script, line_text.to_int())
+	else: EditorInterface.edit_script(script)
