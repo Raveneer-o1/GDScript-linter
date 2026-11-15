@@ -8,7 +8,7 @@ func _get_rule_docstring() -> String:
 	return "If enabled, detects when exported properties don't have a docstring defined with '##'"
 
 func _get_rule_name() -> String:
-	return "Undocumented export property"
+	return "documentation/Undocumented export property"
 
 func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]:
 	var code := script.source_code

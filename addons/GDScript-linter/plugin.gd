@@ -26,7 +26,7 @@ func _enter_tree() -> void:
 func _init_settings() -> void:
 	var settings := EditorInterface.get_editor_settings()
 	if not settings.has_setting(DIR_IGNORE_SETTING):
-		settings.set_initial_value(DIR_IGNORE_SETTING, ["addons"], true)
+		settings.set_initial_value(DIR_IGNORE_SETTING, ["res://addons"], true)
 
 func _exit_tree() -> void:
 	_remove_rule_settings()

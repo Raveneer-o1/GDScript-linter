@@ -8,7 +8,7 @@ func _get_rule_docstring() -> String:
 	return "If enabled, detects when public funtions (without trailing underscore in their name) don't have a docstring defined with '##'"
 
 func _get_rule_name() -> String:
-	return "Undocumented pulbic function"
+	return "documentation/Undocumented pulbic function"
 
 func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]:
 	var code := script.source_code

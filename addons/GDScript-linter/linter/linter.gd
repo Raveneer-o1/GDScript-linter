@@ -29,9 +29,14 @@ func lint_directory(path := "res://") -> Array[Dictionary]:
 	return _go_through_directory(path)
 
 func _get_ignored_directories() -> Array:
-	return EditorInterface.get_editor_settings().get_setting(
+	var editor_setting: Array = EditorInterface.get_editor_settings().get_setting(
 		Plugin.DIR_IGNORE_SETTING
 	)
+	# TODO: clean the list:
+	# remove '/' at the end
+	# verify the existance of the directories
+	# add 'res://'
+	return editor_setting
 
 func _go_through_directory(path: String) -> Array[Dictionary]:
 	var dir := DirAccess.open(path)
@@ -42,8 +47,9 @@ func _go_through_directory(path: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	dir.list_dir_begin()
 	var next := dir.get_next()
+	var ignored_dirs := _get_ignored_directories()
 	while next:
-		if next in _get_ignored_directories():
+		if path.path_join(next) in ignored_dirs:
 			next = dir.get_next()
 			continue
 		if dir.current_is_dir():
