@@ -65,7 +65,7 @@ func _create_new_dock() -> void:
 	root_node.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dock = EditorDock.new()
 	dock.dock_icon = _ICON
-	dock.name = "Style Guide"
+	dock.name = "GDScript Style"
 	dock.default_slot = EditorDock.DOCK_SLOT_BOTTOM
 	dock.add_child(root_node)
 	add_dock(dock)
