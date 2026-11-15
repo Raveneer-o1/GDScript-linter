@@ -13,11 +13,7 @@ const _SETTING_INT_TO_STR = {
 }
 
 func _get_setting_hint_string() -> String:
-	return _SETTING_INT_TO_STR.values().reduce(
-			func(accum, val): 
-				return ("%s,%s" % [accum, val]) if accum else val,
-			"",
-	)
+	return ",".join(_SETTING_INT_TO_STR.values())
 
 func _get_rule_name() -> String:
 	return "Signals Naming"
