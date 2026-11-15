@@ -14,11 +14,12 @@ func get_rules_list() -> Array[Dictionary]:
 	return result
 
 func _init_rules() -> void:
-	const FOLDER = Plugin.PLUGIN_FOLDER + "linter/rules"
-	var dir := DirAccess.open(FOLDER)
+	var folder = Plugin.plugin_folder.path_join("linter/rules")
+	#var folder = "linter/rules"
+	var dir := DirAccess.open(folder)
 	for f in dir.get_files():
 		if not f.ends_with(".gd"): continue
-		var s := load(FOLDER.path_join(f))
+		var s := load(folder.path_join(f))
 		if s is not Script: continue
 		# For some reason abstract scripts return true on can_instantiate()
 		if (s as Script).is_abstract(): continue

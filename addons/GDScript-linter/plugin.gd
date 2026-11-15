@@ -1,28 +1,34 @@
 @tool
 extends EditorPlugin
 
-const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
-const _ICON = preload("./icon.png")
-
-const StyleScanner = preload("./main/style_scanner.gd")
-const SettingsDocs = preload("./settings_description/editor_settings_description.gd")
-
 var root_node: StyleScanner
 var dock: EditorDock
 
-# TODO: make this property dynamic
-const PLUGIN_FOLDER = "res://addons/GDScript-linter/"
+static var plugin_folder: String = ""
+
+const StyleScanner = preload("./main/style_scanner.gd")
+const SettingsDocs = preload("./settings_description/editor_settings_description.gd")
 
 const PLUGIN_SETTINGS: StringName = &"plugin/style_guide/"
 const SEVERITY_SETTINGS: StringName = &"plugin/style_guide_warnings/"
 const DIR_IGNORE_SETTING: StringName = PLUGIN_SETTINGS + &"ignore_directories"
 const RULES_SETTINGS_SUB: StringName = PLUGIN_SETTINGS + &"rules"
 
+const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
+const _ICON = preload("./icon.png")
+
 func _enter_tree() -> void:
+	_find_folder()
 	_init_settings()
 	_create_new_dock()
 	_add_rule_settings()
 	root_node.scan_files()
+
+func _find_folder() -> void:
+	var path := (get_script() as Script).resource_path
+	var slice_count := path.get_slice_count("/")
+	var last_slice := path.get_slice("/", slice_count - 1)
+	plugin_folder = path.trim_suffix(last_slice)
 
 func _init_settings() -> void:
 	var settings := EditorInterface.get_editor_settings()
