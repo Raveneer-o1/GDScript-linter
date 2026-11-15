@@ -3,9 +3,13 @@ extends Node
 
 @abstract func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]
 @abstract func _get_rule_name() -> String
+@abstract func _get_rule_docstring() -> String
 
 func get_rule_name() -> String:
 	return _get_rule_name()
+
+func get_rule_docstring() -> String:
+	return _get_rule_docstring()
 
 func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	if not s: return [] as Array[Dictionary]
@@ -31,12 +35,19 @@ func get_property_info() -> Dictionary:
 	if _overridden and \
 			_overridden.has("type") and \
 			_overridden.has("default"):
-		_overridden.merge({ "name": get_rule_name() }, true)
+		_overridden.merge(
+			{ 
+				"name": get_rule_name(),
+				"editor_docstring": get_rule_docstring(),
+			}, 
+			true
+		)
 		return _overridden
 	return {
 		"name": get_rule_name(),
 		"type": TYPE_BOOL,
 		"default": true,
+		"editor_docstring": get_rule_docstring(),
 		#"hint": ,
 		#"hint_string": ,
 	}

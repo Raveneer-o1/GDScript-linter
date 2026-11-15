@@ -4,6 +4,9 @@ extends "../rule.gd"
 #const _FUNC_PATTERN := r"(##.*?)?\nfunc\s+?(.*)\("
 const _FUNC_PATTERN := r"(##.*?\n)?@export\s+var[^\S\r\n]+?(.*?)[^\S\r\n]*:[^\S\r\n]*.*?(##.*|\n|$)"
 
+func _get_rule_docstring() -> String:
+	return "If enabled, detects when exported properties don't have a docstring defined with '##'"
+
 func _get_rule_name() -> String:
 	return "Undocumented export property"
 

@@ -4,12 +4,14 @@ extends "../rule.gd"
 #const _FUNC_PATTERN := r"(##.*?)?\nfunc\s+?(.*)\("
 const _FUNC_PATTERN := r"(##.*?)?\n(?:@\w+\s+)?func[^\S\r\n]+?(.*)[^\S\r\n]*\(.*?->[^\S\r\n]*\w*:?[^\S\r\n]*(##.*)?"
 
+func _get_rule_docstring() -> String:
+	return "If enabled, detects when public funtions (without trailing underscore in their name) don't have a docstring defined with '##'"
+
 func _get_rule_name() -> String:
 	return "Undocumented pulbic function"
 
 func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]:
 	var code := script.source_code
-	
 	
 	var regex := RegEx.new()
 	regex.compile(_FUNC_PATTERN)

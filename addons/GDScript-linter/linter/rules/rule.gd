@@ -2,6 +2,9 @@
 @tool
 extends "../rule.gd"
 
+func _get_rule_docstring() -> String:
+	return "The stuff has to be good"
+
 func _get_rule_name() -> String:
 	return "Rule name"
 

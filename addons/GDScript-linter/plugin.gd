@@ -5,6 +5,7 @@ const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
 const _ICON = preload("./icon.png")
 
 const StyleScanner = preload("./main/style_scanner.gd")
+const SettingsDocs = preload("./settings_description/editor_settings_description.gd")
 
 var root_node: StyleScanner
 var dock: EditorDock
@@ -35,7 +36,7 @@ func _remove_rule_settings() -> void:
 	var settings := EditorInterface.get_editor_settings()
 	for property in settings.get_property_list():
 		if not (property.name as String).begins_with(RULES_SETTINGS_SUB): continue
-		print("removing ", property.name)
+		print_verbose("removing ", property.name)
 		settings.erase(property.name)
 
 func _add_rule_settings() -> void:
@@ -52,7 +53,9 @@ func _add_rule_settings() -> void:
 			r["default"],
 			true,
 		)
+		#print(r)
 		editor_settings.add_property_info(r)
+		SettingsDocs.set_editor_setting_desc(setting, r["editor_docstring"])
 
 func _remove_root() -> void:
 	if not dock: return

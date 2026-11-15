@@ -12,6 +12,14 @@ const _SETTING_INT_TO_STR = {
 	4: "CONSTANT_CASE",
 }
 
+func _get_rule_docstring() -> String:
+	return  \
+"[b]Disable:[/b] Do not apply this rule.
+[b]snake_case:[/b] Signals must be written in [b][i]snake_case[/i][/b].
+[b]camelCase:[/b] Signals must be written in [b][i]camelCase[/i][/b].
+[b]PascalCase:[/b] Signals must be written in [b][i]PascalCase[/i][/b].
+[b]CONSTANT_CASE:[/b] Signals must be written in [b][i]CONSTANT_CASE[/i]/[b]."
+
 func _get_setting_hint_string() -> String:
 	return ",".join(_SETTING_INT_TO_STR.values())
 
