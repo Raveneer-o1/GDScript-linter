@@ -3,7 +3,7 @@ extends VBoxContainer
 
 const Linter = preload("../linter/linter.gd")
 const TITLES = ["file", "line", "member", "description"]
-const WIDTHS = [150, -80, 80, 100]
+const WIDTHS = [150, -80, 50, 100]
 const ROOT_INDEX = 0
 const ROOT_TITLE = TITLES[ROOT_INDEX]
 
@@ -62,11 +62,27 @@ func _add_items(arr: Array[Dictionary]) -> void:
 			var i := TITLES.find(key)
 			if i < 0: continue
 			current_item.set_text(i, str(dict[key]))
+			if key == "description":
+				current_item.set_custom_color(i, _get_description_color(dict.get("severity", &"")))
 	info_label.text = "Found %d violations in %d files" % [arr.size(), _file_to_item.size()]
 	info_label.modulate = _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
 
+func _get_description_color(severity: StringName) -> Color:
+	#print(severity)
+	if not severity: return Color.WHITE
+	match severity:
+		&"Note":
+			return Color.PALE_GREEN
+		&"Warning":
+			return Color.GOLD
+		&"Error":
+			return Color.DARK_RED
+			#return _editor_color()
+	return Color.WHITE
+
 func _editor_color(color_name: String, fallback: Color) -> Color:
 	var theme: Theme = EditorInterface.get_editor_theme()
+	
 	if theme and theme.has_color(color_name, "Editor"):
 		return theme.get_color(color_name, "Editor")
 	return fallback

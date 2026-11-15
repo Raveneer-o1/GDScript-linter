@@ -1,6 +1,8 @@
 @abstract
 extends Node
 
+const Plugin = preload("../plugin.gd")
+
 @abstract func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]
 @abstract func _get_rule_name() -> String
 @abstract func _get_rule_docstring() -> String
@@ -19,7 +21,8 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	var result := _get_violations(s, setting)
 	for d in result:
 		d.merge({
-			"file": s.resource_path
+			"file": s.resource_path,
+			"severity": _get_severity(),
 		})
 	return result
 
@@ -35,8 +38,11 @@ func _get_property_info() -> Dictionary:
 
 func _get_severity() -> StringName:
 	var editor_settings := EditorInterface.get_editor_settings()
-	#editor_settings.has_setting()
-	return &""
+	var setting := Plugin.SEVERITY_SETTINGS.path_join(get_rule_name())
+	if editor_settings.has_setting(setting):
+		return editor_settings.get_setting(setting)
+	print(setting, " does not exist")
+	return _get_default_severity()
 
 func get_property_info() -> Dictionary:
 	var _overridden := _get_property_info()

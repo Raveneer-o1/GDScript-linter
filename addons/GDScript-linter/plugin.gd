@@ -14,6 +14,7 @@ var dock: EditorDock
 const PLUGIN_FOLDER = "res://addons/GDScript-linter/"
 
 const PLUGIN_SETTINGS: StringName = &"plugin/style_guide/"
+const SEVERITY_SETTINGS: StringName = &"plugin/style_guide_warnings/"
 const DIR_IGNORE_SETTING: StringName = PLUGIN_SETTINGS + &"ignore_directories"
 const RULES_SETTINGS_SUB: StringName = PLUGIN_SETTINGS + &"rules"
 
@@ -29,33 +30,58 @@ func _init_settings() -> void:
 		settings.set_initial_value(DIR_IGNORE_SETTING, ["res://addons"], true)
 
 func _exit_tree() -> void:
-	_remove_rule_settings()
+	#_remove_rule_settings()
 	_remove_root()
 
 func _remove_rule_settings() -> void:
 	var settings := EditorInterface.get_editor_settings()
 	for property in settings.get_property_list():
-		if not (property.name as String).begins_with(RULES_SETTINGS_SUB): continue
-		print_verbose("removing ", property.name)
-		settings.erase(property.name)
+		if (property.name as String).begins_with(RULES_SETTINGS_SUB) or \
+				(property.name as String).begins_with(SEVERITY_SETTINGS):
+			print_verbose("removing ", property.name)
+			settings.erase(property.name)
 
 func _add_rule_settings() -> void:
 	for r in root_node.linter.get_rules_list():
-		var setting: String = RULES_SETTINGS_SUB + "/" + r["name"]
-		r["name"] = setting
-		var editor_settings := EditorInterface.get_editor_settings()
-		editor_settings.set_setting(
-			setting,
-			r["default"],
-		)
-		editor_settings.set_initial_value(
-			setting,
-			r["default"],
-			true,
-		)
-		#print(r)
-		editor_settings.add_property_info(r)
-		SettingsDocs.set_editor_setting_desc(setting, r["editor_docstring"])
+		var prop_name: String = r["name"]
+		_add_setting(r)
+
+func _add_setting(r: Dictionary) -> void:
+	var prop_name: String = r["name"]
+	var setting: String = RULES_SETTINGS_SUB + "/" + prop_name
+	r["name"] = setting
+	var editor_settings := EditorInterface.get_editor_settings()
+	editor_settings.set_setting(
+		setting,
+		r["default"],
+	)
+	editor_settings.set_initial_value(
+		setting,
+		r["default"],
+		true,
+	)
+	editor_settings.add_property_info(r)
+	SettingsDocs.set_editor_setting_desc(setting, r["editor_docstring"])
+	
+	setting = SEVERITY_SETTINGS.path_join(prop_name)
+	if editor_settings.has_setting(setting):
+		print_verbose(setting, " already exists")
+		return
+	editor_settings.set_setting(
+		setting,
+		r["severity"],
+	)
+	editor_settings.set_initial_value(
+		setting,
+		r["severity"],
+		true,
+	)
+	editor_settings.add_property_info({
+		"name": setting,
+		"type": TYPE_STRING_NAME,
+		"hint": PROPERTY_HINT_ENUM,
+		"hint_string": "Note,Warning,Error",
+	})
 
 func _remove_root() -> void:
 	if not dock: return
