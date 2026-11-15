@@ -85,7 +85,7 @@ func _get_editor_setting(rule: Rule) -> Variant:
 			get_setting(_rule_setting_string(rule))
 
 func _rule_setting_string(rule: Rule) -> String:
-	return Plugin.RULES_SETTINGS_SUB + "/" + rule.get_rule_name().to_snake_case()
+	return Plugin.RULES_SETTINGS_SUB + "/" + rule.get_rule_name()
 
 func _ready() -> void:
 	_init_rules()

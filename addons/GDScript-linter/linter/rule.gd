@@ -5,8 +5,11 @@ extends Node
 @abstract func _get_rule_name() -> String
 @abstract func _get_rule_docstring() -> String
 
+func _get_default_severity() -> StringName:
+	return &"Warning"
+
 func get_rule_name() -> String:
-	return _get_rule_name()
+	return _get_rule_name().to_snake_case()
 
 func get_rule_docstring() -> String:
 	return _get_rule_docstring()
@@ -30,6 +33,11 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 func _get_property_info() -> Dictionary:
 	return {}
 
+func _get_severity() -> StringName:
+	var editor_settings := EditorInterface.get_editor_settings()
+	#editor_settings.has_setting()
+	return &""
+
 func get_property_info() -> Dictionary:
 	var _overridden := _get_property_info()
 	if _overridden and \
@@ -39,6 +47,7 @@ func get_property_info() -> Dictionary:
 			{ 
 				"name": get_rule_name(),
 				"editor_docstring": get_rule_docstring(),
+				"severity": _get_severity(),
 			}, 
 			true
 		)
@@ -48,6 +57,7 @@ func get_property_info() -> Dictionary:
 		"type": TYPE_BOOL,
 		"default": true,
 		"editor_docstring": get_rule_docstring(),
-		#"hint": ,
+		"severity": _get_severity(),
+		#"hint": PROPERTY_HINT_FLAGS,
 		#"hint_string": ,
 	}

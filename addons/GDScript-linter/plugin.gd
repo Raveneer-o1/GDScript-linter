@@ -41,7 +41,7 @@ func _remove_rule_settings() -> void:
 
 func _add_rule_settings() -> void:
 	for r in root_node.linter.get_rules_list():
-		var setting: String = RULES_SETTINGS_SUB + "/" + r["name"].to_snake_case()
+		var setting: String = RULES_SETTINGS_SUB + "/" + r["name"]
 		r["name"] = setting
 		var editor_settings := EditorInterface.get_editor_settings()
 		editor_settings.set_setting(

@@ -1,8 +1,7 @@
 @tool
 extends "../rule.gd"
 
-#const _FUNC_PATTERN := r"(##.*?)?\nfunc\s+?(.*)\("
-const _FUNC_PATTERN := r"(##.*?\n)?@export\s+var[^\S\r\n]+?(.*?)[^\S\r\n]*:[^\S\r\n]*.*?(##.*|\n|$)"
+const _PATTERN := r"(##.*?\n)?@export\s+var[^\S\r\n]+?(.*?)[^\S\r\n]*:[^\S\r\n]*.*?(##.*|\n|$)"
 
 func _get_rule_docstring() -> String:
 	return "If enabled, detects when exported properties don't have a docstring defined with '##'"
@@ -14,7 +13,7 @@ func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictiona
 	var code := script.source_code
 	
 	var regex := RegEx.new()
-	regex.compile(_FUNC_PATTERN)
+	regex.compile(_PATTERN)
 	var regex_matches := regex.search_all(code)
 	if not regex_matches: return [] as Array[Dictionary]
 	
@@ -29,21 +28,8 @@ func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictiona
 		var inline_doc := matches[3]
 		
 		# exports don't care about underscore
-		#if var_name.begins_with("_"): continue
-		if docsctring or inline_doc.begins_with("##"): continue
 		
-		#var base_script := script.get_base_script()
-		#var _var_found := false
-		#while base_script:
-			#var properties := base_script.get_property_list()
-			#var index := properties.find_custom(func(d: Dictionary) -> bool:
-				#return d.name == var_name
-			#)
-			#if index >= 0:
-				#_var_found = true
-				#break
-			#base_script = base_script.get_base_script()
-		#if _var_found: continue
+		if docsctring or inline_doc.begins_with("##"): continue
 		
 		var line := code.count("\n", 0, regex_match.get_start()) + 1
 		
