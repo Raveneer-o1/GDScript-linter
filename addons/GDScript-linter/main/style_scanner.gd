@@ -3,7 +3,7 @@ extends VBoxContainer
 
 const Linter = preload("../linter/linter.gd")
 const TITLES = ["file", "line", "member", "description"]
-const WIDTHS = [150, -80, -120, 100]
+const WIDTHS = [150, -80, 80, 100]
 const ROOT_INDEX = 0
 const ROOT_TITLE = TITLES[ROOT_INDEX]
 

@@ -10,7 +10,7 @@ var root_node: StyleScanner
 var dock: EditorDock
 
 # TODO: make this property dynamic
-const PLUGIN_FOLDER = "res://addons/style-scanner/"
+const PLUGIN_FOLDER = "res://addons/GDScript-linter/"
 
 const PLUGIN_SETTINGS: StringName = &"plugin/style_guide/"
 const DIR_IGNORE_SETTING: StringName = PLUGIN_SETTINGS + &"ignore_directories"
@@ -40,19 +40,19 @@ func _remove_rule_settings() -> void:
 
 func _add_rule_settings() -> void:
 	for r in root_node.linter.get_rules_list():
-		var setting := RULES_SETTINGS_SUB + "/" + r.to_snake_case()
-		#if EditorInterface.get_editor_settings().has_setting(setting):
-			#print("overriding ", setting)
-		#else: print("new ", setting)
-		EditorInterface.get_editor_settings().set_setting(
+		var setting: String = RULES_SETTINGS_SUB + "/" + r["name"].to_snake_case()
+		r["name"] = setting
+		var editor_settings := EditorInterface.get_editor_settings()
+		editor_settings.set_setting(
 			setting,
+			r["default"],
+		)
+		editor_settings.set_initial_value(
+			setting,
+			r["default"],
 			true,
 		)
-		EditorInterface.get_editor_settings().set_initial_value(
-			setting,
-			true,
-			true,
-		)
+		editor_settings.add_property_info(r)
 
 func _remove_root() -> void:
 	if not dock: return
@@ -69,12 +69,3 @@ func _create_new_dock() -> void:
 	dock.default_slot = EditorDock.DOCK_SLOT_BOTTOM
 	dock.add_child(root_node)
 	add_dock(dock)
-
-#func _get_plugin_icon():
-	#return _ICON
-#
-#func _get_plugin_name() -> String:
-	#return "Style Guide"
-#
-#func _has_main_screen() -> bool:
-	#return true

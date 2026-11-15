@@ -6,21 +6,22 @@ extends Node
 const Plugin = preload("../plugin.gd")
 const Rule = preload("rule.gd")
 
-func get_rules_list() -> Array[String]:
-	var result: Array[String]
+func get_rules_list() -> Array[Dictionary]:
+	var result: Array[Dictionary]
 	for c in get_children():
 		if c is Rule:
-			result.append(c.get_rule_name())
+			result.append(c.get_property_info())
 	return result
 
 func _init_rules() -> void:
 	const FOLDER = Plugin.PLUGIN_FOLDER + "linter/rules"
 	var dir := DirAccess.open(FOLDER)
-	#print(DirAccess.get_open_error())
 	for f in dir.get_files():
 		if not f.ends_with(".gd"): continue
 		var s := load(FOLDER.path_join(f))
 		if s is not Script: continue
+		# For some reason abstract scripts return true on can_instantiate()
+		if (s as Script).is_abstract(): continue
 		if not (s as Script).can_instantiate(): continue
 		add_child(s.new())
 
@@ -65,16 +66,17 @@ func _read_file(file: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for c in get_children():
 		if c is Rule:
-			var value := EditorInterface.get_editor_settings(). \
-					get_setting(
-						_rule_setting_string(c)
-					)
-			if value:
-				result.append_array(c.get_violations(script))
-			else:
-				print(_rule_setting_string(c), " skipped")
+			var setting := _get_editor_setting(c)
+			if setting is bool and not setting:
+				print_verbose(_rule_setting_string(c), " skipped")
+				continue
+			result.append_array(c.get_violations(script, setting))
 	
 	return result
+
+func _get_editor_setting(rule: Rule) -> Variant:
+	return EditorInterface.get_editor_settings(). \
+			get_setting(_rule_setting_string(rule))
 
 func _rule_setting_string(rule: Rule) -> String:
 	return Plugin.RULES_SETTINGS_SUB + "/" + rule.get_rule_name().to_snake_case()

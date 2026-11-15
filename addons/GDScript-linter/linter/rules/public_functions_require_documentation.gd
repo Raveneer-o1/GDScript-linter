@@ -7,7 +7,7 @@ const _FUNC_PATTERN := r"(##.*?)?\n(?:@\w+\s+)?func[^\S\r\n]+?(.*)[^\S\r\n]*\(.*
 func _get_rule_name() -> String:
 	return "Undocumented pulbic function"
 
-func _get_violations(script: Script) -> Array[Dictionary]:
+func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]:
 	var code := script.source_code
 	
 	

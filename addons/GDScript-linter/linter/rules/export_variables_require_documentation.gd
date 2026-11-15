@@ -7,7 +7,7 @@ const _FUNC_PATTERN := r"(##.*?\n)?@export\s+var[^\S\r\n]+?(.*?)[^\S\r\n]*:[^\S\
 func _get_rule_name() -> String:
 	return "Undocumented export property"
 
-func _get_violations(script: Script) -> Array[Dictionary]:
+func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]:
 	var code := script.source_code
 	
 	var regex := RegEx.new()
