@@ -39,18 +39,24 @@ func _exit_tree() -> void:
 	#_remove_rule_settings()
 	_remove_root()
 
-func _remove_rule_settings() -> void:
+func _remove_rule_settings(except := {}) -> void:
 	var settings := EditorInterface.get_editor_settings()
 	for property in settings.get_property_list():
-		if (property.name as String).begins_with(RULES_SETTINGS_SUB) or \
-				(property.name as String).begins_with(SEVERITY_SETTINGS):
-			print_verbose("removing ", property.name)
-			settings.erase(property.name)
+		var n := property.name as String
+		if n in except: continue
+		if n.begins_with(RULES_SETTINGS_SUB) or \
+				n.begins_with(SEVERITY_SETTINGS):
+			print_verbose("removing ", n)
+			settings.erase(n)
 
 func _add_rule_settings() -> void:
+	var prop_dict: Dictionary
 	for r in root_node.linter.get_rules_list():
 		var prop_name: String = r["name"]
 		_add_setting(r)
+		prop_dict[RULES_SETTINGS_SUB.path_join(prop_name)] = true
+		prop_dict[SEVERITY_SETTINGS.path_join(prop_name)] = true
+	_remove_rule_settings(prop_dict)
 
 func _add_setting(r: Dictionary) -> void:
 	var prop_name: String = r["name"]
