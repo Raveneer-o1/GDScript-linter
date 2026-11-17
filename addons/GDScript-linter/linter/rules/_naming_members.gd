@@ -44,7 +44,7 @@ func _get_rule_docstring() -> String:
 ]
 
 func _get_rule_name() -> String:
-	return "%s Naming" % _get_member_type_plural()
+	return "Naming %s" % _get_member_type_plural()
 
 func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
