@@ -39,11 +39,32 @@ func _get_ignored_directories() -> Array:
 	var editor_setting: Array = EditorInterface.get_editor_settings().get_setting(
 		Plugin.DIR_IGNORE_SETTING
 	)
-	# TODO: clean the list:
-	# remove '/' at the end
-	# verify the existance of the directories
-	# add 'res://'
+	_clean_directories_list(editor_setting)
 	return editor_setting
+
+func _clean_directories_list(arr: Array) -> void:
+	var indexes_to_remove: Array[int] = []
+	for i in range(arr.size()):
+		var dir := DirAccess.open(arr[i])
+		if dir:
+			# Normalize technically valid but oddly formatted paths,
+			# since directory comparisons are performed as raw string comparisons.
+			arr[i] = dir.get_current_dir()
+			continue
+		
+		#arr[i] = _fix_attempt(arr[i])
+		#if not arr[i]: indexes_to_remove.append(i)
+		
+		indexes_to_remove.append(i)
+	
+	# technically this allows for faster array modifications
+	indexes_to_remove.reverse()
+	
+	for i in indexes_to_remove:
+		arr.remove_at(i)
+
+#func _fix_attempt(s: String) -> String:
+	#DirAccess.dir_exists_absolute(arr[i])
 
 func _go_through_directory(path: String) -> Array[Dictionary]:
 	var dir := DirAccess.open(path)
