@@ -27,6 +27,7 @@ func _init_tree() -> void:
 		var title: String = TITLES[i]
 		tree.set_column_title(i, title.to_upper())
 
+## Runs the linter and populates the tree with the messages.
 func scan_files() -> void:
 	_clean_tree()
 	_add_items(linter.lint_directory())

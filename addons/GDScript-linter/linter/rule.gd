@@ -7,15 +7,29 @@ const Plugin = preload("../plugin.gd")
 @abstract func _get_rule_name() -> String
 @abstract func _get_rule_docstring() -> String
 
+## This method should return one of the values defined in the plugin's
+## [constant SEVERITY_STRING] constant.
 func _get_default_severity() -> StringName:
 	return &"Warning"
 
+## Returns this rule's name formatted with [method String.to_snake_case].
 func get_rule_name() -> String:
 	return _get_rule_name().to_snake_case()
 
+## Returns the description of this rule meant as an editor hint.
 func get_rule_docstring() -> String:
 	return _get_rule_docstring()
 
+## Returns all violations of this rule found in the given script [param s].
+## Each violation is a dictionary with the following keys:
+## [br][code]file[/code]: Full path to the script file.
+## [br][code]severity[/code]: One of the values defined by the plugin's
+## [constant SEVERITY_STRING] constant.
+## [br][code]member[/code]: [b]Name[/b] of the class member violating the rule
+## (e.g., function name or property name).
+## [br][code]line[/code]: Line number in the script file.
+## [br][code]description[/code]: Description of the violation.
+## This text is written to the linter results, not as an editor description.
 func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	if not s: return [] as Array[Dictionary]
 	var result := _get_violations(s, setting)
@@ -32,7 +46,7 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 ## [br]
 ## And the following if needed: [br]
 ## [code]hint[/code][br]
-## [code]hint_string[/code][br]
+## [code]hint_string[/code]
 func _get_property_info() -> Dictionary:
 	return {}
 
@@ -44,6 +58,17 @@ func _get_severity() -> StringName:
 	print(setting, " does not exist")
 	return _get_default_severity()
 
+## Returns the dictionary describing this rule for creating its editor property.
+## Contains the following keys:
+## [br][code]name[/code]: Rule name (also obtainable via [method get_rule_name]).
+## [br][code]type[/code]: Editor property type
+## (e.g., [constant @GlobalScope.TYPE_BOOL]).
+## [br][code]default[/code]: Default (reset) value of the property.
+## [br][code]editor_docstring[/code]: Description applied to the editor property.
+## [br][code]severity[/code]: One of the values defined by the plugin's
+## [constant SEVERITY_STRING] constant.
+## [br][code]hint[/code] and [code]hint_string[/code]:
+## See [enum @GlobalScope.PropertyHint].
 func get_property_info() -> Dictionary:
 	var _overridden := _get_property_info()
 	if _overridden and \

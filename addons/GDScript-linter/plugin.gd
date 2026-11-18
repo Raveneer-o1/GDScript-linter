@@ -11,8 +11,10 @@ const SettingsDocs = preload("./settings_description/editor_settings_description
 
 const PLUGIN_SETTINGS: StringName = &"plugin/style_guide/"
 const SEVERITY_SETTINGS: StringName = &"plugin/style_guide_warnings/"
+## The directories defined by this setting will be ignored by the linter.
 const DIR_IGNORE_SETTING: StringName = PLUGIN_SETTINGS + &"ignore_directories"
 const RULES_SETTINGS_SUB: StringName = PLUGIN_SETTINGS + &"rules"
+const SEVERITY_STRING = "Note,Warning,Error"
 
 const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
 const _ICON = preload("./icon.png")

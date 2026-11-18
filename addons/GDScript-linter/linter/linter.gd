@@ -6,6 +6,15 @@ extends Node
 const Plugin = preload("../plugin.gd")
 const Rule = preload("rule.gd")
 
+## Main entry point for the linter. Recursively processes all files and directories
+## except those skipped by the editor settings
+## (see [constant "addons/GDScript-linter/plugin.gd".DIR_IGNORE_SETTING]).
+func lint_directory(path := "res://") -> Array[Dictionary]:
+	return _go_through_directory(path)
+
+## Returns a list of rule descriptions obtained via
+## [method "addons/GDScript-linter/linter/rule.gd".get_property_info].[br][br]
+## Note: This does not return the rule objects themselves, only their property metadata.
 func get_rules_list() -> Array[Dictionary]:
 	var result: Array[Dictionary]
 	for c in get_children():
@@ -25,9 +34,6 @@ func _init_rules() -> void:
 		if (s as Script).is_abstract(): continue
 		if not (s as Script).can_instantiate(): continue
 		add_child(s.new())
-
-func lint_directory(path := "res://") -> Array[Dictionary]:
-	return _go_through_directory(path)
 
 func _get_ignored_directories() -> Array:
 	var editor_setting: Array = EditorInterface.get_editor_settings().get_setting(
