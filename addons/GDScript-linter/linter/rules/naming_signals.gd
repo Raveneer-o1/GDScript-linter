@@ -1,6 +1,9 @@
 @tool
 extends "./_naming_members.gd"
 
+func _fix(s: Script, what: Dictionary) -> void:
+	print("callback")
+
 func _get_member_type_plural() -> String:
 	return "Signals"
 

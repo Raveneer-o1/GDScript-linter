@@ -2,8 +2,8 @@
 extends VBoxContainer
 
 const Linter = preload("../linter/linter.gd")
-const TITLES = ["file", "line", "member", "description"]
-const WIDTHS = [150, -80, 50, 100]
+const TITLES = ["file", "line", "member", "description", "fix"]
+const WIDTHS = [150, -80, 50, 100, -50]
 const ROOT_INDEX = 0
 const ROOT_TITLE = TITLES[ROOT_INDEX]
 
@@ -12,6 +12,7 @@ const ROOT_TITLE = TITLES[ROOT_INDEX]
 @onready var info_label: Label = $HBoxContainer/Info_Label
 
 var _file_to_item: Dictionary[String, TreeItem]
+var _callback_mapping: Dictionary[TreeItem, Callable]
 
 func _ready() -> void:
 	_init_tree()
@@ -56,10 +57,16 @@ func _add_items(arr: Array[Dictionary]) -> void:
 		var current_item := tree.create_item(file_item)
 		#current_item.set_text_alignment(0, HORIZONTAL_ALIGNMENT_RIGHT)
 		current_item.set_text(ROOT_INDEX, file_name)
-		current_item.set_custom_color(ROOT_INDEX, _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6)))
+		current_item.set_custom_color(
+			ROOT_INDEX, 
+			_editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
+		)
 		
 		for key in dict:
 			if key == ROOT_TITLE: continue
+			if key == "fix":
+				_add_fix_button(current_item, dict)
+				continue
 			var i := TITLES.find(key)
 			if i < 0: continue
 			current_item.set_text(i, str(dict[key]))
@@ -67,6 +74,18 @@ func _add_items(arr: Array[Dictionary]) -> void:
 				current_item.set_custom_color(i, _get_description_color(dict.get("severity", &"")))
 	info_label.text = "Found %d violations in %d files" % [arr.size(), _file_to_item.size()]
 	info_label.modulate = _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
+
+func _add_fix_button(current_item: TreeItem, dict: Dictionary) -> void:
+	var i := TITLES.find("fix")
+	if not current_item: return
+	if not dict: return
+	if not dict.get("fix"): return
+	current_item.set_cell_mode(i, TreeItem.CELL_MODE_CUSTOM)
+	current_item.set_custom_stylebox(i, StyleBoxFlat.new())
+	current_item.set_custom_as_button(i, true)
+	current_item.set_text(i, "Fix")
+	#print("Created a button", dict)
+	_callback_mapping[current_item] = (dict["fix"] as Callable).bind(dict)
 
 func _get_description_color(severity: StringName) -> Color:
 	#print(severity)
@@ -93,12 +112,31 @@ func _on_rescan_button_pressed() -> void:
 
 func _on_tree_item_activated() -> void:
 	var item := tree.get_selected()
+	var script := _get_script(item)
+	if not script:
+		push_error("Unable to find the script")
+		return
 	var line_text := item.get_text(TITLES.find("line"))
+	if line_text.is_valid_int():
+		EditorInterface.edit_script(script, line_text.to_int())
+	else: EditorInterface.edit_script(script)
+
+
+func _on_tree_item_edited() -> void:
+	var col = TITLES.find("fix")
+	if tree.get_edited_column() != col: return
+	var item := tree.get_edited()
+	if not _callback_mapping.has(item): return
+	var script := _get_script(item)
+	if not script:
+		push_error("Unable to find the script")
+		return
+	_callback_mapping[item].call(script)
+
+func _get_script(item: TreeItem) -> Script:
 	while not FileAccess.file_exists(item.get_text(ROOT_INDEX)):
 		item = item.get_parent()
 		if not item: return
 	var script := load(item.get_text(ROOT_INDEX))
 	if script is not Script: return
-	if line_text.is_valid_int():
-		EditorInterface.edit_script(script, line_text.to_int())
-	else: EditorInterface.edit_script(script)
+	return script

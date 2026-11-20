@@ -20,6 +20,21 @@ func get_rule_name() -> String:
 func get_rule_docstring() -> String:
 	return _get_rule_docstring()
 
+func _fix(s: Script, what: Dictionary) -> void:
+	print("super call")
+
+## Returns the method used to attempt automatic fixes for violations of this rule.
+## If the rule does not support automatic correction, returns a null Callable.[br][br]
+## The returned callable has the following signature:
+## [codeblock]
+## func (s: Script, what: Dictionary) -> void
+## [/codeblock]
+## The [param what] argument should contain the same data returned by [method get_violations].
+func get_fix() -> Callable:
+	if not (get_script() as Script).has_script_method(&"_fix"):
+		return Callable()
+	return _fix
+
 ## Returns all violations of this rule found in the given script [param s].
 ## Each violation is a dictionary with the following keys:
 ## [br][code]file[/code]: Full path to the script file.
@@ -33,10 +48,12 @@ func get_rule_docstring() -> String:
 func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	if not s: return [] as Array[Dictionary]
 	var result := _get_violations(s, setting)
+	var fix := get_fix()
 	for d in result:
 		d.merge({
 			"file": s.resource_path,
 			"severity": _get_severity(),
+			"fix": fix,
 		})
 	return result
 
