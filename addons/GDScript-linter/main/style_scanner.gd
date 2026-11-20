@@ -31,7 +31,7 @@ func _get_widths() -> Array:
 	var i := _get_root_index()
 	var result := WIDTHS.duplicate()
 	if i == 0: return result
-	var root_title: String = WIDTHS[i]
+	var root_title: int = WIDTHS[i]
 	result.remove_at(i)
 	result.push_front(root_title)
 	return result
@@ -91,7 +91,7 @@ func scan_files() -> void:
 func _clean_tree() -> void:
 	_file_to_item.clear()
 	tree.clear()
-	tree.create_item()
+	_init_tree()
 
 func _get_root_entry(key: String) -> TreeItem:
 	if not key: return null
