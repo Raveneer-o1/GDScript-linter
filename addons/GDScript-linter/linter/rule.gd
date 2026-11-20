@@ -32,9 +32,10 @@ func _get_fix_button_texture() -> Texture2D:
 ## Returns the dictionary defining the autiomatic fix. Has the following entries:[br][br]
 ## [code]callback[/code]: the method used to attempt automatic fixes for
 ## violations of this rule.[br][br]
-## [code]texture[/code]: The [Texture2D] resource to be displayed as the
-## button's icon.[br][br]
-## [code]tooltip[/code]: a [String] serving as a tooltip for the button.[br][br]
+## [code]texture[/code][i](optional)[/i]: The [Texture2D] resource to be
+## displayed as the button's icon.[br][br]
+## [code]tooltip[/code][i](optional)[/i]: a [String] serving as a tooltip
+## for the button.[br][br]
 ## The returned callable has the following signature:
 ## [codeblock]
 ## func (s: Script, what: Dictionary) -> void
@@ -69,6 +70,8 @@ func _get_fix_callback() -> Callable:
 ## [br][code]line[/code]: Line number in the script file.
 ## [br][code]description[/code]: Description of the violation.
 ## This text is written to the linter results, not as an editor description.
+## [br][code]fix[/code]: Dictionary defining the autiomatic fix
+## (see [method get_fix])
 func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	if not s: return [] as Array[Dictionary]
 	var result := _get_violations(s, setting)
@@ -82,12 +85,18 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	return result
 
 ## The returned dictionary must have the following entries in order to be valid:[br]
-## [code]type[/code][br]
-## [code]default[/code][br]
+## [code]type[/code]: one of the type constants (see [enum Variant.Type]);[br]
+## [code]default[/code]: the default value for the editor property;[br]
 ## [br]
 ## And the following if needed: [br]
 ## [code]hint[/code][br]
-## [code]hint_string[/code]
+## [code]hint_string[/code][br]
+## [br]
+## [b]Note:[/b] By default, every rule receives a [bool] property and is skipped by
+## the linter when the user disables it. If you use any other property type, it is
+## your responsibility to provide a way to disable the rule and to handle the value
+## set by the user (the rule is invoked for any non‑bool property type regardless
+## of its actual value).
 func _get_property_info() -> Dictionary:
 	return {}
 

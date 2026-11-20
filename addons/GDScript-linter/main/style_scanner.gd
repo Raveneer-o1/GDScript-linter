@@ -70,6 +70,15 @@ func _init_settings() -> void:
 		"hint": PROPERTY_HINT_ENUM,
 		"hint_string": ",".join(DEFAULT_TITLES),
 	})
+	SettingsDocs.set_editor_setting_desc(
+		Plugin.ROOT_INDEX_SETTING,
+		"This value determines how linter results are grouped" +
+		"(i.e., it becomes the first column in the table, letting you " +
+		"expand/collapse rows sharing the same value). [br][br]" +
+		"Typically it only makes sense to use 'file' to group results " +
+		"by file, or 'description' to group results by violation type, " +
+		"though any of the allowed values can be assigned."
+	)
 
 func _init_tree() -> void:
 	if not tree.get_root():
