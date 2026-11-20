@@ -3,7 +3,7 @@ extends VBoxContainer
 
 const Linter = preload("../linter/linter.gd")
 const TITLES = ["file", "line", "member", "description", "fix"]
-const WIDTHS = [150, -80, 50, 100, -50]
+const WIDTHS = [150, -80, 50, 100, -20]
 const ROOT_INDEX = 0
 const ROOT_TITLE = TITLES[ROOT_INDEX]
 
@@ -32,7 +32,6 @@ func _init_tree() -> void:
 func scan_files() -> void:
 	_clean_tree()
 	_add_items(linter.lint_directory())
-	#_add_items(linter.lint_directory("res://cards/scripts/"))
 
 func _clean_tree() -> void:
 	_file_to_item.clear()
@@ -65,7 +64,7 @@ func _add_items(arr: Array[Dictionary]) -> void:
 		for key in dict:
 			if key == ROOT_TITLE: continue
 			if key == "fix":
-				_add_fix_button(current_item, dict)
+				_add_fix_button(current_item, dict.get("fix", {}))
 				continue
 			var i := TITLES.find(key)
 			if i < 0: continue
@@ -75,17 +74,22 @@ func _add_items(arr: Array[Dictionary]) -> void:
 	info_label.text = "Found %d violations in %d files" % [arr.size(), _file_to_item.size()]
 	info_label.modulate = _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
 
+const ICON = preload("uid://betpqrb7hccef")
+
 func _add_fix_button(current_item: TreeItem, dict: Dictionary) -> void:
 	var i := TITLES.find("fix")
 	if not current_item: return
 	if not dict: return
-	if not dict.get("fix"): return
-	current_item.set_cell_mode(i, TreeItem.CELL_MODE_CUSTOM)
-	current_item.set_custom_stylebox(i, StyleBoxFlat.new())
-	current_item.set_custom_as_button(i, true)
-	current_item.set_text(i, "Fix")
-	#print("Created a button", dict)
-	_callback_mapping[current_item] = (dict["fix"] as Callable).bind(dict)
+	if not dict.get("callback"): return
+	var btn_id := current_item.get_button_count(i)
+	current_item.add_button(
+		i, 
+		dict.get("texture", ICON),
+		-1,
+		false,
+		dict.get("tooltip", ""),
+	)
+	_callback_mapping[current_item] = (dict["callback"] as Callable).bind(dict)
 
 func _get_description_color(severity: StringName) -> Color:
 	#print(severity)
@@ -124,6 +128,7 @@ func _on_tree_item_activated() -> void:
 
 func _on_tree_item_edited() -> void:
 	var col = TITLES.find("fix")
+	print(col)
 	if tree.get_edited_column() != col: return
 	var item := tree.get_edited()
 	if not _callback_mapping.has(item): return
@@ -140,3 +145,17 @@ func _get_script(item: TreeItem) -> Script:
 	var script := load(item.get_text(ROOT_INDEX))
 	if script is not Script: return
 	return script
+
+
+func _on_tree_button_clicked(
+	item: TreeItem, 
+	column: int, 
+	id: int, 
+	mouse_button_index: int
+) -> void:
+	if not _callback_mapping.has(item): return
+	var script := _get_script(item)
+	if not script:
+		push_error("Unable to find the script")
+		return
+	_callback_mapping[item].call(script)

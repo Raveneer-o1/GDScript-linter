@@ -40,5 +40,6 @@ select_mode = 1
 script = ExtResource("2_nkj86")
 
 [connection signal="pressed" from="HBoxContainer/Rescan_Button" to="." method="_on_rescan_button_pressed"]
+[connection signal="button_clicked" from="Tree" to="." method="_on_tree_button_clicked"]
 [connection signal="item_activated" from="Tree" to="." method="_on_tree_item_activated"]
 [connection signal="item_edited" from="Tree" to="." method="_on_tree_item_edited"]

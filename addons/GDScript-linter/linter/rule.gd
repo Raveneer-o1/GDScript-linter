@@ -23,14 +23,38 @@ func get_rule_docstring() -> String:
 func _fix(s: Script, what: Dictionary) -> void:
 	print("super call")
 
-## Returns the method used to attempt automatic fixes for violations of this rule.
-## If the rule does not support automatic correction, returns a null Callable.[br][br]
+func _get_fix_tooltip() -> String:
+	return ""
+
+func _get_fix_button_texture() -> Texture2D:
+	return null
+
+## Returns the dictionary defining the autiomatic fix. Has the following entries:[br][br]
+## [code]callback[/code]: the method used to attempt automatic fixes for
+## violations of this rule.[br][br]
+## [code]texture[/code]: The [Texture2D] resource to be displayed as the
+## button's icon.[br][br]
+## [code]tooltip[/code]: a [String] serving as a tooltip for the button.[br][br]
 ## The returned callable has the following signature:
 ## [codeblock]
 ## func (s: Script, what: Dictionary) -> void
 ## [/codeblock]
-## The [param what] argument should contain the same data returned by [method get_violations].
-func get_fix() -> Callable:
+## The [param what] argument should contain the same
+## data returned by [method get_violations].[br][br]
+## If the rule does not support automatic correction, returns empty dictionary.
+func get_fix() -> Dictionary:
+	var callback := _get_fix_callback()
+	if not callback: return {}
+	var result := { "callback": callback }
+	var texture := _get_fix_button_texture()
+	var tooltip := _get_fix_tooltip()
+	if texture:
+		result["texture"] = texture
+	if tooltip:
+		result["tooltip"] = tooltip
+	return result
+
+func _get_fix_callback() -> Callable:
 	if not (get_script() as Script).has_script_method(&"_fix"):
 		return Callable()
 	return _fix
