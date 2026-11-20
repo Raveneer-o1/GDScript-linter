@@ -2,10 +2,13 @@
 extends VBoxContainer
 
 const Linter = preload("../linter/linter.gd")
-const TITLES = ["file", "line", "member", "description", "fix"]
+const Plugin = preload("../plugin.gd")
+const SettingsDocs = preload("../settings_description/editor_settings_description.gd")
+
+const DEFAULT_TITLES = ["file", "line", "member", "description", "fix"]
 const WIDTHS = [150, -80, 50, 100, -20]
-const ROOT_INDEX = 0
-const ROOT_TITLE = TITLES[ROOT_INDEX]
+const _ROOT_INDEX = 0
+#const _ROOT_TITLE = TITLES[ROOT_INDEX]
 
 @onready var tree: Tree = $Tree
 @onready var linter: Linter = $Linter
@@ -14,18 +17,70 @@ const ROOT_TITLE = TITLES[ROOT_INDEX]
 var _file_to_item: Dictionary[String, TreeItem]
 var _callback_mapping: Dictionary[TreeItem, Callable]
 
+func _get_root_index() -> int:
+	var editor_settings := EditorInterface.get_editor_settings()
+	if editor_settings.has_setting(Plugin.ROOT_INDEX_SETTING):
+		var i := DEFAULT_TITLES.find(
+				editor_settings.get_setting(Plugin.ROOT_INDEX_SETTING))
+		if i >= 0:
+			return i
+		push_error("Unexpected value of the setting '%s'" % Plugin.ROOT_INDEX_SETTING)
+	return _ROOT_INDEX
+
+func _get_widths() -> Array:
+	var i := _get_root_index()
+	var result := WIDTHS.duplicate()
+	if i == 0: return result
+	var root_title: String = WIDTHS[i]
+	result.remove_at(i)
+	result.push_front(root_title)
+	return result
+
+func _get_titles() -> Array:
+	var i := _get_root_index()
+	var result := DEFAULT_TITLES.duplicate()
+	if i == 0: return result
+	var root_title: String = DEFAULT_TITLES[i]
+	result.remove_at(i)
+	result.push_front(root_title)
+	return result
+
+func _get_root_title() -> String:
+	return _get_titles()[_ROOT_INDEX]
+
 func _ready() -> void:
+	_init_settings()
 	_init_tree()
+
+func _init_settings() -> void:
+	var editor_settings := EditorInterface.get_editor_settings()
+	if not editor_settings.has_setting(Plugin.ROOT_INDEX_SETTING):
+		editor_settings.set_setting(
+			Plugin.ROOT_INDEX_SETTING,
+			DEFAULT_TITLES[_ROOT_INDEX],
+		)
+		editor_settings.set_initial_value(
+			Plugin.ROOT_INDEX_SETTING,
+			DEFAULT_TITLES[_ROOT_INDEX],
+			true,
+		)
+	editor_settings.add_property_info({
+		"name": Plugin.ROOT_INDEX_SETTING,
+		"type": TYPE_STRING,
+		"hint": PROPERTY_HINT_ENUM,
+		"hint_string": ",".join(DEFAULT_TITLES),
+	})
 
 func _init_tree() -> void:
 	if not tree.get_root():
 		tree.create_item()
-	tree.columns = TITLES.size()
-	for i in range(WIDTHS.size()):
-		tree.set_column_custom_minimum_width(i, absi(WIDTHS[i]))
-		tree.set_column_expand(i, WIDTHS[i] > 0)
-	for i in range(TITLES.size()):
-		var title: String = TITLES[i]
+	tree.columns = _get_titles().size()
+	var widths := _get_widths()
+	for i in range(widths.size()):
+		tree.set_column_custom_minimum_width(i, absi(widths[i]))
+		tree.set_column_expand(i, widths[i] > 0)
+	for i in range(_get_titles().size()):
+		var title: String = _get_titles()[i]
 		tree.set_column_title(i, title.to_upper())
 
 ## Runs the linter and populates the tree with the messages.
@@ -42,31 +97,31 @@ func _get_root_entry(key: String) -> TreeItem:
 	if not key: return null
 	if _file_to_item.has(key): return _file_to_item[key]
 	var result := tree.create_item()
-	result.set_text(ROOT_INDEX, key)
+	result.set_text(_ROOT_INDEX, key)
 	_file_to_item[key] = result
 	return result
 
 func _add_items(arr: Array[Dictionary]) -> void:
 	for dict in arr:
-		var file_item := _get_root_entry(dict.get(ROOT_TITLE, ""))
+		var file_item := _get_root_entry(str(dict.get(_get_root_title(), "")))
 		if not file_item: continue
 		
-		var file_name: String = dict.get(ROOT_TITLE, "")
+		var file_name: String = str(dict.get(_get_root_title(), ""))
 		file_name = file_name.get_slice("/", file_name.get_slice_count("/") - 1)
 		var current_item := tree.create_item(file_item)
 		#current_item.set_text_alignment(0, HORIZONTAL_ALIGNMENT_RIGHT)
-		current_item.set_text(ROOT_INDEX, file_name)
+		current_item.set_text(_ROOT_INDEX, file_name)
 		current_item.set_custom_color(
-			ROOT_INDEX, 
+			_ROOT_INDEX, 
 			_editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
 		)
 		
 		for key in dict:
-			if key == ROOT_TITLE: continue
+			if key == _get_root_title(): continue
 			if key == "fix":
 				_add_fix_button(current_item, dict.get("fix", {}))
 				continue
-			var i := TITLES.find(key)
+			var i := _get_titles().find(key)
 			if i < 0: continue
 			current_item.set_text(i, str(dict[key]))
 			if key == "description":
@@ -77,7 +132,7 @@ func _add_items(arr: Array[Dictionary]) -> void:
 const ICON = preload("uid://betpqrb7hccef")
 
 func _add_fix_button(current_item: TreeItem, dict: Dictionary) -> void:
-	var i := TITLES.find("fix")
+	var i := _get_titles().find("fix")
 	if not current_item: return
 	if not dict: return
 	if not dict.get("callback"): return
@@ -120,14 +175,14 @@ func _on_tree_item_activated() -> void:
 	if not script:
 		push_error("Unable to find the script")
 		return
-	var line_text := item.get_text(TITLES.find("line"))
+	var line_text := item.get_text(_get_titles().find("line"))
 	if line_text.is_valid_int():
 		EditorInterface.edit_script(script, line_text.to_int())
 	else: EditorInterface.edit_script(script)
 
 
 func _on_tree_item_edited() -> void:
-	var col = TITLES.find("fix")
+	var col = _get_titles().find("fix")
 	print(col)
 	if tree.get_edited_column() != col: return
 	var item := tree.get_edited()
@@ -139,10 +194,10 @@ func _on_tree_item_edited() -> void:
 	_callback_mapping[item].call(script)
 
 func _get_script(item: TreeItem) -> Script:
-	while not FileAccess.file_exists(item.get_text(ROOT_INDEX)):
+	while not FileAccess.file_exists(item.get_text(_ROOT_INDEX)):
 		item = item.get_parent()
 		if not item: return
-	var script := load(item.get_text(ROOT_INDEX))
+	var script := load(item.get_text(_ROOT_INDEX))
 	if script is not Script: return
 	return script
 

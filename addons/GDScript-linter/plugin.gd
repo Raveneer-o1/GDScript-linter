@@ -9,11 +9,13 @@ static var plugin_folder: String = ""
 const StyleScanner = preload("./main/style_scanner.gd")
 const SettingsDocs = preload("./settings_description/editor_settings_description.gd")
 
-const PLUGIN_SETTINGS: StringName = &"plugin/style_guide/"
-const SEVERITY_SETTINGS: StringName = &"plugin/style_guide_warnings/"
+const PLUGIN_SETTINGS_ROOT: StringName = &"style_plugin/"
+const PLUGIN_SETTINGS: StringName = PLUGIN_SETTINGS_ROOT + &"style_guide/"
+const SEVERITY_SETTINGS: StringName = PLUGIN_SETTINGS_ROOT + &"rules_warnings/"
+const RULES_SETTINGS_SUB: StringName = PLUGIN_SETTINGS_ROOT + &"rules"
 ## The directories defined by this setting will be ignored by the linter.
 const DIR_IGNORE_SETTING: StringName = PLUGIN_SETTINGS + &"ignore_directories"
-const RULES_SETTINGS_SUB: StringName = PLUGIN_SETTINGS + &"rules"
+const ROOT_INDEX_SETTING: StringName = PLUGIN_SETTINGS + &"grouping_value"
 const SEVERITY_STRING = "Note,Warning,Error"
 
 const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
@@ -35,6 +37,7 @@ func _find_folder() -> void:
 func _init_settings() -> void:
 	var settings := EditorInterface.get_editor_settings()
 	if not settings.has_setting(DIR_IGNORE_SETTING):
+		settings.set_setting(DIR_IGNORE_SETTING, ["res://addons"])
 		settings.set_initial_value(DIR_IGNORE_SETTING, ["res://addons"], true)
 
 func _exit_tree() -> void:
@@ -78,23 +81,21 @@ func _add_setting(r: Dictionary) -> void:
 	SettingsDocs.set_editor_setting_desc(setting, r["editor_docstring"])
 	
 	setting = SEVERITY_SETTINGS.path_join(prop_name)
-	if editor_settings.has_setting(setting):
-		print_verbose(setting, " already exists")
-		return
-	editor_settings.set_setting(
-		setting,
-		r["severity"],
-	)
-	editor_settings.set_initial_value(
-		setting,
-		r["severity"],
-		true,
-	)
+	if not editor_settings.has_setting(setting):
+		editor_settings.set_setting(
+			setting,
+			r["severity"],
+		)
+		editor_settings.set_initial_value(
+			setting,
+			r["severity"],
+			true,
+		)
 	editor_settings.add_property_info({
 		"name": setting,
 		"type": TYPE_STRING_NAME,
 		"hint": PROPERTY_HINT_ENUM,
-		"hint_string": "Note,Warning,Error",
+		"hint_string": SEVERITY_STRING,
 	})
 
 func _remove_root() -> void:
