@@ -135,7 +135,7 @@ func _add_items(arr: Array[Dictionary]) -> void:
 				current_item.set_custom_color(i, _get_description_color(dict.get("severity", &"")))
 			if key == _get_root_title(): continue
 			if key == "fix":
-				_add_fix_button(current_item, dict.get("fix", {}))
+				_add_fix_button(current_item, dict)
 				continue
 			if i < 0: continue
 			current_item.set_text(i, str(dict[key]))
@@ -144,12 +144,13 @@ func _add_items(arr: Array[Dictionary]) -> void:
 
 const ICON = preload("uid://betpqrb7hccef")
 
-func _add_fix_button(current_item: TreeItem, dict: Dictionary) -> void:
-	var i := _get_titles().find("fix")
+func _add_fix_button(current_item: TreeItem, prop_dict: Dictionary) -> void:
 	if not current_item: return
+	var dict: Dictionary = prop_dict.get("fix", {})
 	if not dict: return
 	if not dict.get("callback"): return
-	var btn_id := current_item.get_button_count(i)
+	var i := _get_titles().find("fix")
+	#var btn_id := current_item.get_button_count(i)
 	current_item.add_button(
 		i, 
 		dict.get("texture", ICON),
@@ -157,7 +158,7 @@ func _add_fix_button(current_item: TreeItem, dict: Dictionary) -> void:
 		false,
 		dict.get("tooltip", ""),
 	)
-	_callback_mapping[current_item] = (dict["callback"] as Callable).bind(dict)
+	_callback_mapping[current_item] = (dict["callback"] as Callable).bind(prop_dict)
 
 func _get_description_color(severity: StringName) -> Color:
 	#print(severity)

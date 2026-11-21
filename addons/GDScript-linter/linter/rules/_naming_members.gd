@@ -1,9 +1,6 @@
 @abstract
 extends "../rule.gd"
 
-
-#"Disable,snake_case,camelCase,PascalCase,CONSTANT_CASE"
-
 ## Disable
 const _KEY_DISABLE = 0
 ## snake_case
@@ -28,6 +25,30 @@ const _SETTING_INT_TO_STR = {
 @abstract func _get_script_objects(script: Script) -> Array
 @abstract func _get_line(script: Script, object: Variant) -> int
 @abstract func _get_default_key() -> int
+
+func _fix(s: Script, what: Dictionary) -> void:
+	var member_name: String = what.get("member", "")
+	if not member_name: 
+		push_error("Empty name. \n\t", what)
+		return
+	
+	var target_name := _get_case_transformed(
+			member_name, 
+			get_editor_setting(_get_default_key())
+	)
+	if _check_name_collisions(s, target_name):
+		push_warning("Name collision detecred with %s. Fix aborted." % target_name)
+		return
+	
+	var regex := RegEx.new()
+	const PATTERN = r"\W%s(?:\W|$)"
+	regex.compile(PATTERN % member_name)
+	var matches := regex.search_all(s.source_code)
+	matches.reverse()
+	for m in matches:
+		s.source_code = s.source_code \
+				.erase(m.get_start() + 1, member_name.length()) \
+				.insert(m.get_start() + 1, target_name)
 
 func _get_rule_docstring() -> String:
 	return  \
@@ -75,6 +96,26 @@ func _get_case_transformed(str: String, setting: int) -> String:
 		_KEY_CONSTANT_CASE: return str.to_upper().replace(" ", "_")
 	push_error("Unknown setting value: %d" % setting)
 	return ""
+
+func _check_name_collisions(s: Script, target_name: String) -> bool:
+	if not target_name: 
+		push_error("Can not find empty member")
+		return true
+	# Important: has_method() is not applicable here as it does 
+	# not check inherited members
+	if s.get_script_method_list().find_custom(
+			func(d): return d["name"] == target_name
+	) >= 0:
+		return true
+	if s.get_script_property_list().find_custom(
+			func(d): return d["name"] == target_name
+	) >= 0:
+		return true
+	if s.get_script_signal_list().find_custom(
+			func(d): return d["name"] == target_name
+	) >= 0:
+		return true
+	return false
 
 func _get_property_info() -> Dictionary:
 	return {

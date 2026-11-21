@@ -21,7 +21,20 @@ func get_rule_docstring() -> String:
 	return _get_rule_docstring()
 
 func _fix(s: Script, what: Dictionary) -> void:
-	print("super call")
+	push_error("called undefined _fix() on: %s" % \
+			(get_script() as Script).resource_path)
+
+func _fix_wrapper(s: Script, what: Dictionary) -> void:
+	_fix(s, what)
+	var err := ResourceSaver.save(s)
+	if err != OK:
+		push_error("Save error: ", err)
+		return
+	EditorInterface.edit_script(
+		s,
+		what.get("line", -1)
+	)
+	
 
 func _get_fix_tooltip() -> String:
 	return ""
@@ -58,7 +71,7 @@ func get_fix() -> Dictionary:
 func _get_fix_callback() -> Callable:
 	if not (get_script() as Script).has_script_method(&"_fix"):
 		return Callable()
-	return _fix
+	return _fix_wrapper
 
 ## Returns all violations of this rule found in the given script [param s].
 ## Each violation is a dictionary with the following keys:
@@ -142,3 +155,9 @@ func get_property_info() -> Dictionary:
 		#"hint": PROPERTY_HINT_FLAGS,
 		#"hint_string": ,
 	}
+
+func get_editor_setting(default: Variant = true) -> Variant:
+	var editor_settings := EditorInterface.get_editor_settings()
+	var setting: String = Plugin.RULES_SETTINGS_SUB.path_join(get_rule_name())
+	if not editor_settings.has_setting(setting): return default
+	return editor_settings.get_setting(setting)
