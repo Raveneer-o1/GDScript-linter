@@ -53,10 +53,10 @@ func _fix(s: Script, what: Dictionary) -> void:
 func _get_rule_docstring() -> String:
 	return  \
 "[b]Disable:[/b] Do not apply this rule.
-[b]snake_case:[/b] %s must be written in [b][i]snake_case[/i][/b].
-[b]camelCase:[/b] %s must be written in [b][i]camelCase[/i][/b].
-[b]PascalCase:[/b] %s must be written in [b][i]PascalCase[/i][/b].
-[b]CONSTANT_CASE:[/b] %s must be written in [b][i]CONSTANT_CASE[/i]/[b]." % \
+[b]snake_case:[/b] %s must use [b][i]snake_case[/i][/b].
+[b]camelCase:[/b] %s must use [b][i]camelCase[/i][/b].
+[b]PascalCase:[/b] %s must use [b][i]PascalCase[/i][/b].
+[b]CONSTANT_CASE:[/b] %s must use [b][i]CONSTANT_CASE[/i][/b]." % \
 [
 	_get_member_type_plural(),
 	_get_member_type_plural(),
