@@ -4,6 +4,7 @@ extends VBoxContainer
 const Linter = preload("../linter/linter.gd")
 const Plugin = preload("../plugin.gd")
 const SettingsDocs = preload("../settings_description/editor_settings_description.gd")
+const Filter := preload("./filter.gd")
 
 const DEFAULT_TITLES = ["file", "line", "member", "description", "fix"]
 const WIDTHS = [150, -80, 50, 100, -20]
@@ -13,6 +14,9 @@ const _ROOT_INDEX = 0
 @onready var tree: Tree = $Tree
 @onready var linter: Linter = $Linter
 @onready var info_label: Label = $HBoxContainer/Info_Label
+@onready var filter: Filter = $Filter
+@onready var match_case_filter_check_box: CheckBox = $Filter_HBoxContainer/MatchCase_Filter_CheckBox
+@onready var filter_text_edit: TextEdit = $Filter_HBoxContainer/Filter_TextEdit
 
 var _file_to_item: Dictionary[String, TreeItem]
 var _callback_mapping: Dictionary[TreeItem, Callable]
