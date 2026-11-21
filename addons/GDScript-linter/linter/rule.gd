@@ -30,6 +30,11 @@ func _fix_wrapper(s: Script, what: Dictionary) -> void:
 	if err != OK:
 		push_error("Save error: ", err)
 		return
+	err = s.reload()
+	if err != OK:
+		push_error("Reload error: ", err)
+		return
+	EditorInterface.get_script_editor().reload_open_files()
 	EditorInterface.edit_script(
 		s,
 		what.get("line", -1)
