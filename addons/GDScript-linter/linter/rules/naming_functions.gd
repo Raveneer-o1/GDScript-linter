@@ -15,9 +15,8 @@ func _get_script_objects(script: Script) -> Array:
 
 func _get_line(script: Script, object: Variant) -> int:
 	var object_name := _get_object_name(object)
-	# TODO: resolve name collisions with local variables
-	var pos := script.source_code.find("func " + object_name)
-	return script.source_code.count("\n", 0, pos)
+	var pos := script.source_code.find("\nfunc " + object_name)
+	return script.source_code.count("\n", 0, pos) + 1
 
 func _get_default_key() -> int:
 	return _KEY_SNAKE_CASE
