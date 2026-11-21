@@ -126,15 +126,15 @@ func _add_items(arr: Array[Dictionary]) -> void:
 		)
 		
 		for key in dict:
+			var i := _get_titles().find(key)
+			if key == "description":
+				current_item.set_custom_color(i, _get_description_color(dict.get("severity", &"")))
 			if key == _get_root_title(): continue
 			if key == "fix":
 				_add_fix_button(current_item, dict.get("fix", {}))
 				continue
-			var i := _get_titles().find(key)
 			if i < 0: continue
 			current_item.set_text(i, str(dict[key]))
-			if key == "description":
-				current_item.set_custom_color(i, _get_description_color(dict.get("severity", &"")))
 	info_label.text = "Found %d violations in %d files" % [arr.size(), _file_to_item.size()]
 	info_label.modulate = _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
 
