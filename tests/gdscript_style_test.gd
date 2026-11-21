@@ -13,6 +13,8 @@ signal health_change
 # VIOLATION: signal names should use snake_case and past tense.
 @warning_ignore("unused_signal")
 signal HealthChanged
+@warning_ignore("unused_signal")
+signal HealthChangedForReal
 
 enum DamageType {
 	PHYSICAL,
@@ -69,6 +71,8 @@ func get_health() -> int:
 func apply_damage(amount: int, damage_type: DamageType) -> void:
 	current_health = maxi(current_health - amount, 0)
 	health_changed.emit()
+	HealthChanged.emit()
+	HealthChangedForReal.emit()
 
 
 func undocumented_public_method() -> void:
