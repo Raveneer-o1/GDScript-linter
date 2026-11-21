@@ -59,5 +59,6 @@ script = ExtResource("4_1kewt")
 [connection signal="text_changed" from="Filter_HBoxContainer/Filter_TextEdit" to="Filter" method="_on_filter_text_edit_text_changed"]
 [connection signal="toggled" from="Filter_HBoxContainer/MatchCase_Filter_CheckBox" to="Filter" method="_on_match_case_filter_check_box_toggled"]
 [connection signal="button_clicked" from="Tree" to="." method="_on_tree_button_clicked"]
+[connection signal="column_title_clicked" from="Tree" to="." method="_on_tree_column_title_clicked"]
 [connection signal="item_activated" from="Tree" to="." method="_on_tree_item_activated"]
 [connection signal="item_edited" from="Tree" to="." method="_on_tree_item_edited"]

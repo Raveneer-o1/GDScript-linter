@@ -28,17 +28,17 @@ func _init_settings() -> void:
 			Plugin.ROOT_INDEX_SETTING,
 			Populator.DEFAULT_TITLES[Populator._ROOT_INDEX],
 		)
-		editor_settings.set_initial_value(
-			Plugin.ROOT_INDEX_SETTING,
-			Populator.DEFAULT_TITLES[Populator._ROOT_INDEX],
-			true,
-		)
 	editor_settings.add_property_info({
 		"name": Plugin.ROOT_INDEX_SETTING,
 		"type": TYPE_STRING,
 		"hint": PROPERTY_HINT_ENUM,
 		"hint_string": ",".join(Populator.DEFAULT_TITLES),
 	})
+	editor_settings.set_initial_value(
+		Plugin.ROOT_INDEX_SETTING,
+		Populator.DEFAULT_TITLES[Populator._ROOT_INDEX],
+		false,
+	)
 	SettingsDocs.set_editor_setting_desc(
 		Plugin.ROOT_INDEX_SETTING,
 		"This value determines how linter results are grouped " +
@@ -46,7 +46,8 @@ func _init_settings() -> void:
 		"expand/collapse rows sharing the same value). \n" +
 		"Typically it only makes sense to use [b]file[/b] to group results " +
 		"by file, or [b]description[/b] to group results by violation type, " +
-		"though any of the allowed values can be assigned."
+		"though any of the allowed values can be assigned. \n" + 
+		"[b]Note:[/b] you can change this property by clicking titles in the dock."
 	)
 
 ## Runs the linter and populates the tree with the messages.
@@ -101,3 +102,16 @@ func _on_tree_button_clicked(
 		push_error("Unable to find the script")
 		return
 	tree_populator.callback_mapping[item].call(script)
+
+
+func _on_tree_column_title_clicked(column: int, mouse_button_index: int) -> void:
+	var title := tree.get_column_title(column).to_lower()
+	if title not in Populator.DEFAULT_TITLES:
+		push_error("Invalid title %s" % title)
+		return
+	var editor_settings := EditorInterface.get_editor_settings()
+	editor_settings.set_setting(
+		Plugin.ROOT_INDEX_SETTING,
+		title,
+	)
+	scan_files()
