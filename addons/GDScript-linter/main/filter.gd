@@ -38,3 +38,10 @@ func _on_filter_text_edit_text_changed() -> void:
 		filter_text_edit.text, 
 		match_case_filter_check_box.button_pressed
 	)
+
+
+func _on_match_case_filter_check_box_toggled(toggled_on: bool) -> void:
+	filter(
+		filter_text_edit.text, 
+		toggled_on
+	)
