@@ -82,10 +82,23 @@ func _on_tree_item_edited() -> void:
 	tree_populator.callback_mapping[item].call(script)
 
 func _get_script(item: TreeItem) -> Script:
-	while not FileAccess.file_exists(item.get_text(tree_populator._ROOT_INDEX)):
+	var index := tree_populator._get_titles().find("file")
+	if index < 0: 
+		push_error("Invalid structure of the titles")
+		return null
+	
+	var file_name := item.get_text(index)
+	if not FileAccess.file_exists(file_name):
 		item = item.get_parent()
-		if not item: return
-	var script := load(item.get_text(tree_populator._ROOT_INDEX))
+		if not item: 
+			push_error("Unable to find the file '%s'" % file_name)
+			return null
+		if not FileAccess.file_exists(item.get_text(index)): 
+			push_error("Unable to find file '%s' or '%s'" % \
+					[file_name, item.get_text(index)])
+			return null
+		file_name = item.get_text(index)
+	var script := load(file_name)
 	if script is not Script: return
 	return script
 
