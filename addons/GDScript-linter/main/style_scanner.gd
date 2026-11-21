@@ -72,11 +72,11 @@ func _init_settings() -> void:
 	})
 	SettingsDocs.set_editor_setting_desc(
 		Plugin.ROOT_INDEX_SETTING,
-		"This value determines how linter results are grouped" +
+		"This value determines how linter results are grouped " +
 		"(i.e., it becomes the first column in the table, letting you " +
-		"expand/collapse rows sharing the same value). [br][br]" +
-		"Typically it only makes sense to use 'file' to group results " +
-		"by file, or 'description' to group results by violation type, " +
+		"expand/collapse rows sharing the same value). \n" +
+		"Typically it only makes sense to use [b]file[/b] to group results " +
+		"by file, or [b]description[/b] to group results by violation type, " +
 		"though any of the allowed values can be assigned."
 	)
 
