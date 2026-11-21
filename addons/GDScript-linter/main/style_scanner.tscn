@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://chysuyg886vtv" path="res://addons/GDScript-linter/main/style_scanner.gd" id="1_irj0u"]
 [ext_resource type="Script" uid="uid://c5qbslsv2vq1f" path="res://addons/GDScript-linter/linter/linter.gd" id="2_nkj86"]
 [ext_resource type="Script" uid="uid://dt5e0uoqt3y6m" path="res://addons/GDScript-linter/main/filter.gd" id="3_sogxr"]
+[ext_resource type="Script" uid="uid://bxwl5u08qwphc" path="res://addons/GDScript-linter/main/tree_populator.gd" id="4_1kewt"]
 
 [node name="StyleScanner" type="VBoxContainer" unique_id=854361769]
 anchors_preset = 15
@@ -50,6 +51,9 @@ script = ExtResource("2_nkj86")
 
 [node name="Filter" type="Node" parent="." unique_id=133541249]
 script = ExtResource("3_sogxr")
+
+[node name="TreePopulator" type="Node" parent="." unique_id=1613891069]
+script = ExtResource("4_1kewt")
 
 [connection signal="pressed" from="HBoxContainer/Rescan_Button" to="." method="_on_rescan_button_pressed"]
 [connection signal="text_changed" from="Filter_HBoxContainer/Filter_TextEdit" to="Filter" method="_on_filter_text_edit_text_changed"]

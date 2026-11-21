@@ -34,7 +34,6 @@ func _fix_wrapper(s: Script, what: Dictionary) -> void:
 		s,
 		what.get("line", -1)
 	)
-	
 
 func _get_fix_tooltip() -> String:
 	return ""
@@ -156,6 +155,9 @@ func get_property_info() -> Dictionary:
 		#"hint_string": ,
 	}
 
+## Returns the current value of the editor setting associated with this rule.
+## The type is defined by [method get_property_info].
+## If the setting does not exist, returns [param default].
 func get_editor_setting(default: Variant = true) -> Variant:
 	var editor_settings := EditorInterface.get_editor_settings()
 	var setting: String = Plugin.RULES_SETTINGS_SUB.path_join(get_rule_name())
