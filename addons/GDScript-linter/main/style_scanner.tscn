@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://bb26ggbrqgma3"]
 
 [ext_resource type="Script" uid="uid://chysuyg886vtv" path="res://addons/GDScript-linter/main/style_scanner.gd" id="1_irj0u"]
+[ext_resource type="Texture2D" uid="uid://betpqrb7hccef" path="res://addons/GDScript-linter/icons/change.png" id="2_jgnuo"]
 [ext_resource type="Script" uid="uid://c5qbslsv2vq1f" path="res://addons/GDScript-linter/linter/linter.gd" id="2_nkj86"]
 [ext_resource type="Script" uid="uid://dt5e0uoqt3y6m" path="res://addons/GDScript-linter/main/filter.gd" id="3_sogxr"]
 [ext_resource type="Script" uid="uid://bxwl5u08qwphc" path="res://addons/GDScript-linter/main/tree_populator.gd" id="4_1kewt"]
+[ext_resource type="Script" uid="uid://dfpby821kj8yu" path="res://addons/GDScript-linter/main/auto_fixer.gd" id="6_3wfx2"]
 
 [node name="StyleScanner" type="VBoxContainer" unique_id=854361769]
 anchors_preset = 15
@@ -42,6 +44,11 @@ scroll_fit_content_height = true
 layout_mode = 2
 text = "Match case"
 
+[node name="FixAll_Button" type="Button" parent="Filter_HBoxContainer" unique_id=476437526]
+layout_mode = 2
+text = "Fix All"
+icon = ExtResource("2_jgnuo")
+
 [node name="Tree" type="Tree" parent="." unique_id=85159999]
 layout_mode = 2
 size_flags_vertical = 3
@@ -59,10 +66,14 @@ script = ExtResource("3_sogxr")
 [node name="TreePopulator" type="Node" parent="." unique_id=1613891069]
 script = ExtResource("4_1kewt")
 
+[node name="AutoFixer" type="Node" parent="." unique_id=2131230291]
+script = ExtResource("6_3wfx2")
+
 [connection signal="pressed" from="HBoxContainer/Rescan_Button" to="." method="_on_rescan_button_pressed"]
 [connection signal="pressed" from="HBoxContainer/ReloadRules_Button" to="." method="_on_reload_rules_button_pressed"]
 [connection signal="text_changed" from="Filter_HBoxContainer/Filter_TextEdit" to="Filter" method="_on_filter_text_edit_text_changed"]
 [connection signal="toggled" from="Filter_HBoxContainer/MatchCase_Filter_CheckBox" to="Filter" method="_on_match_case_filter_check_box_toggled"]
+[connection signal="pressed" from="Filter_HBoxContainer/FixAll_Button" to="." method="_on_fix_all_button_pressed"]
 [connection signal="button_clicked" from="Tree" to="." method="_on_tree_button_clicked"]
 [connection signal="column_title_clicked" from="Tree" to="." method="_on_tree_column_title_clicked"]
 [connection signal="item_activated" from="Tree" to="." method="_on_tree_item_activated"]

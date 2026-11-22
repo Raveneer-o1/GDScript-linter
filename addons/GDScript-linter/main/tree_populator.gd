@@ -2,12 +2,13 @@
 extends Node
 
 const Plugin = preload("../plugin.gd")
+const AutoFixer = preload("./auto_fixer.gd")
 
 @onready var tree: Tree = $"../Tree"
 @onready var info_label: Label = $"../HBoxContainer/Info_Label"
+@onready var auto_fixer: AutoFixer = $"../AutoFixer"
 
 var _file_to_item: Dictionary[String, TreeItem]
-var callback_mapping: Dictionary[TreeItem, Callable]
 
 const DEFAULT_TITLES = ["file", "line", "member", "description"]
 const WIDTHS = [150, -80, 50, 100, -20]
@@ -115,7 +116,8 @@ func _add_fix_button(current_item: TreeItem, prop_dict: Dictionary) -> void:
 		false,
 		dict.get("tooltip", ""),
 	)
-	callback_mapping[current_item] = (dict["callback"] as Callable).bind(prop_dict)
+	auto_fixer.register_fix(current_item, (dict["callback"] as Callable).bind(prop_dict))
+	#callback_mapping[current_item] = (dict["callback"] as Callable).bind(prop_dict)
 
 func _get_description_color(severity: StringName) -> Color:
 	#print(severity)

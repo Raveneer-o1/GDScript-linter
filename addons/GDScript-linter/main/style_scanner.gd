@@ -5,6 +5,7 @@ const Linter = preload("../linter/linter.gd")
 const Plugin = preload("../plugin.gd")
 const SettingsDocs = preload("../settings_description/editor_settings_description.gd")
 const Filter := preload("./filter.gd")
+const AutoFixer := preload("./auto_fixer.gd")
 const Populator = preload("./tree_populator.gd")
 
 #const _ROOT_TITLE = TITLES[ROOT_INDEX]
@@ -16,6 +17,7 @@ const Populator = preload("./tree_populator.gd")
 @onready var match_case_filter_check_box: CheckBox = $Filter_HBoxContainer/MatchCase_Filter_CheckBox
 @onready var filter_text_edit: TextEdit = $Filter_HBoxContainer/Filter_TextEdit
 @onready var tree_populator: Populator = $TreePopulator
+@onready var auto_fixer: AutoFixer = $AutoFixer
 
 func _ready() -> void:
 	_init_settings()
@@ -59,7 +61,7 @@ func _on_rescan_button_pressed() -> void:
 
 func _on_tree_item_activated() -> void:
 	var item := tree.get_selected()
-	var script := _get_script(item)
+	var script := auto_fixer._get_script(item)
 	if not script:
 		push_error("Unable to find the script")
 		return
@@ -68,40 +70,12 @@ func _on_tree_item_activated() -> void:
 		EditorInterface.edit_script(script, line_text.to_int())
 	else: EditorInterface.edit_script(script)
 
-
 func _on_tree_item_edited() -> void:
 	var col = tree_populator._get_titles().find("fix")
 	print(col)
 	if tree.get_edited_column() != col: return
 	var item := tree.get_edited()
-	if not tree_populator.callback_mapping.has(item): return
-	var script := _get_script(item)
-	if not script:
-		push_error("Unable to find the script")
-		return
-	tree_populator.callback_mapping[item].call(script)
-
-func _get_script(item: TreeItem) -> Script:
-	var index := tree_populator._get_titles().find("file")
-	if index < 0: 
-		push_error("Invalid structure of the titles")
-		return null
-	
-	var file_name := item.get_text(index)
-	if not FileAccess.file_exists(file_name):
-		item = item.get_parent()
-		if not item: 
-			push_error("Unable to find the file '%s'" % file_name)
-			return null
-		if not FileAccess.file_exists(item.get_text(index)): 
-			push_error("Unable to find file '%s' or '%s'" % \
-					[file_name, item.get_text(index)])
-			return null
-		file_name = item.get_text(index)
-	var script := load(file_name)
-	if script is not Script: return
-	return script
-
+	auto_fixer.fix(item)
 
 func _on_tree_button_clicked(
 	item: TreeItem, 
@@ -109,12 +83,7 @@ func _on_tree_button_clicked(
 	id: int, 
 	mouse_button_index: int
 ) -> void:
-	if not tree_populator.callback_mapping.has(item): return
-	var script := _get_script(item)
-	if not script:
-		push_error("Unable to find the script")
-		return
-	tree_populator.callback_mapping[item].call(script)
+	auto_fixer.fix(item)
 
 
 func _on_tree_column_title_clicked(column: int, mouse_button_index: int) -> void:
@@ -129,6 +98,9 @@ func _on_tree_column_title_clicked(column: int, mouse_button_index: int) -> void
 	)
 	scan_files()
 
-
 func _on_reload_rules_button_pressed() -> void:
 	tree_populator._init_tree()
+	scan_files()
+
+func _on_fix_all_button_pressed() -> void:
+	tree_populator
