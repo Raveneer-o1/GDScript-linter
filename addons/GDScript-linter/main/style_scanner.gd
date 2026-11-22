@@ -104,4 +104,7 @@ func _on_reload_rules_button_pressed() -> void:
 	scan_files()
 
 func _on_fix_all_button_pressed() -> void:
-	tree_populator
+	var roots := tree.get_root().get_children()
+	for r in roots:
+		for item in r.get_children():
+			auto_fixer.fix(item)
