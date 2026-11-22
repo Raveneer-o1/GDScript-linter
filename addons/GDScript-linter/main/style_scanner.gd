@@ -120,7 +120,7 @@ func _on_tree_button_clicked(
 func _on_tree_column_title_clicked(column: int, mouse_button_index: int) -> void:
 	var title := tree.get_column_title(column).to_lower()
 	if title not in Populator.DEFAULT_TITLES:
-		push_error("Invalid title %s" % title)
+		#push_error("Invalid title '%s'" % title)
 		return
 	var editor_settings := EditorInterface.get_editor_settings()
 	editor_settings.set_setting(

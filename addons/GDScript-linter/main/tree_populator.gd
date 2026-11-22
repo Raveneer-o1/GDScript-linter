@@ -9,7 +9,7 @@ const Plugin = preload("../plugin.gd")
 var _file_to_item: Dictionary[String, TreeItem]
 var callback_mapping: Dictionary[TreeItem, Callable]
 
-const DEFAULT_TITLES = ["file", "line", "member", "description", "fix"]
+const DEFAULT_TITLES = ["file", "line", "member", "description"]
 const WIDTHS = [150, -80, 50, 100, -20]
 const _ROOT_INDEX = 0
 const ICON = preload("uid://betpqrb7hccef")
@@ -78,6 +78,7 @@ func _get_widths() -> Array:
 func _get_titles() -> Array:
 	var i := _get_root_index()
 	var result := DEFAULT_TITLES.duplicate()
+	result.append("fix")
 	if i == 0: return result
 	var root_title: String = DEFAULT_TITLES[i]
 	result.remove_at(i)
