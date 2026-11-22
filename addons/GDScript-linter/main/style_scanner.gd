@@ -128,3 +128,7 @@ func _on_tree_column_title_clicked(column: int, mouse_button_index: int) -> void
 		title,
 	)
 	scan_files()
+
+
+func _on_reload_rules_button_pressed() -> void:
+	tree_populator._init_tree()

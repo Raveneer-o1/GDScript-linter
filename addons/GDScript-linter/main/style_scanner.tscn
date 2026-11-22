@@ -20,6 +20,10 @@ layout_mode = 2
 layout_mode = 2
 text = "Rescan"
 
+[node name="ReloadRules_Button" type="Button" parent="HBoxContainer" unique_id=1450477587]
+layout_mode = 2
+text = "Reload rules"
+
 [node name="Info_Label" type="Label" parent="HBoxContainer" unique_id=1363288601]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -56,6 +60,7 @@ script = ExtResource("3_sogxr")
 script = ExtResource("4_1kewt")
 
 [connection signal="pressed" from="HBoxContainer/Rescan_Button" to="." method="_on_rescan_button_pressed"]
+[connection signal="pressed" from="HBoxContainer/ReloadRules_Button" to="." method="_on_reload_rules_button_pressed"]
 [connection signal="text_changed" from="Filter_HBoxContainer/Filter_TextEdit" to="Filter" method="_on_filter_text_edit_text_changed"]
 [connection signal="toggled" from="Filter_HBoxContainer/MatchCase_Filter_CheckBox" to="Filter" method="_on_match_case_filter_check_box_toggled"]
 [connection signal="button_clicked" from="Tree" to="." method="_on_tree_button_clicked"]
