@@ -5,7 +5,7 @@ const Plugin = preload("../plugin.gd")
 const StyleScanner = preload("./style_scanner.gd")
 const TreePopulator = preload("./tree_populator.gd")
 
-@onready var style_scanner: VBoxContainer = $".."
+@onready var style_scanner: StyleScanner = $".."
 @onready var tree_populator: TreePopulator = $"../TreePopulator"
 
 var callback_mapping: Dictionary[TreeItem, Callable]
@@ -22,6 +22,9 @@ func fix(item: TreeItem) -> void:
 		push_error("Unable to find the script")
 		return
 	callback_mapping[item].call(script)
+
+func clear_fixes() -> void:
+	callback_mapping.clear()
 
 func _get_script(item: TreeItem) -> Script:
 	var index := tree_populator._get_titles().find("file")

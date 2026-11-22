@@ -54,6 +54,7 @@ func _init_settings() -> void:
 
 ## Runs the linter and populates the tree with the messages.
 func scan_files() -> void:
+	auto_fixer.clear_fixes()
 	tree_populator.add_items(linter.lint_directory())
 
 func _on_rescan_button_pressed() -> void:
