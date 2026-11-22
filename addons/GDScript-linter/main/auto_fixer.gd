@@ -15,13 +15,32 @@ func register_fix(item: TreeItem, callback: Callable) -> void:
 		push_warning("Fix for an item is already registered, it will be overridden")
 	callback_mapping[item] = callback
 
+func fix_all() -> void:
+	for item in callback_mapping:
+		var script := _get_script(item)
+		_fix(item, script)
+	EditorInterface.get_script_editor().reload_open_files()
+
 func fix(item: TreeItem) -> void:
 	if not callback_mapping.has(item): return
 	var script := _get_script(item)
+	_fix(item, script)
+	var line := _get_line(callback_mapping[item])
+	EditorInterface.get_script_editor().reload_open_files()
+	EditorInterface.edit_script(script, line)
+
+func _fix(item: TreeItem, script: Script) -> void:
 	if not script:
 		push_error("Unable to find the script")
 		return
 	callback_mapping[item].call(script)
+
+func _get_line(c: Callable) -> int:
+	var bound_arr := c.get_bound_arguments()
+	if not bound_arr: return -1
+	var dict: Variant = bound_arr.front()
+	if dict is not Dictionary: return -1
+	return (dict as Dictionary).get("line", -1)
 
 func clear_fixes() -> void:
 	callback_mapping.clear()
