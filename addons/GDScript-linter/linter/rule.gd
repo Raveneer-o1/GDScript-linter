@@ -28,11 +28,11 @@ func _fix_wrapper(s: Script, what: Dictionary) -> void:
 	_fix(s, what)
 	var err := ResourceSaver.save(s)
 	if err != OK:
-		push_error("Save error: ", err)
+		push_error("Save error: ", error_string(err))
 		return
 	err = s.reload()
 	if err != OK:
-		push_error("Reload error: ", err)
+		push_error("Reload error: ", error_string(err))
 		return
 
 func _get_fix_tooltip() -> String:
