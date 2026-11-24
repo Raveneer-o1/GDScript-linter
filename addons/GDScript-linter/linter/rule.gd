@@ -114,14 +114,13 @@ func _get_property_info() -> Dictionary:
 
 ## Returns the severity setting for this rule.
 ## If the editor setting exists (it should be created during plugin initialization),
-## returns its value. Otherwise, prints a warning and returns this rule's default
+## returns its value. Otherwise, returns this rule's default
 ## severity (defined by overriding [method _get_default_severity]).
 func get_severity() -> StringName:
 	var editor_settings := EditorInterface.get_editor_settings()
 	var setting := Plugin.SEVERITY_SETTINGS.path_join(get_rule_name())
 	if editor_settings.has_setting(setting):
 		return editor_settings.get_setting(setting)
-	push_warning(setting, " does not exist")
 	return _get_default_severity()
 
 ## Returns the dictionary describing this rule for creating its editor property.
