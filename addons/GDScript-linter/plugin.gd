@@ -16,7 +16,19 @@ const RULES_SETTINGS_SUB: StringName = PLUGIN_SETTINGS_ROOT + &"rules"
 ## The directories defined by this setting will be ignored by the linter.
 const DIR_IGNORE_SETTING: StringName = PLUGIN_SETTINGS + &"ignore_directories"
 const ROOT_INDEX_SETTING: StringName = PLUGIN_SETTINGS + &"grouping_value"
-const SEVERITY_STRING = "Note,Warning,Error"
+## List of available severity settings.
+## Prefer using dedicated constants rather than spelling the names.
+const SEVERITY_STRING: String = \
+		SEVERITY_DISABLED + "," + \
+		SEVERITY_NOTE + "," + \
+		SEVERITY_WARNING + "," + \
+		SEVERITY_ERROR + "," + \
+		SEVERITY_AUTO_FIX
+const SEVERITY_DISABLED = &"Disable"
+const SEVERITY_NOTE = &"Note"
+const SEVERITY_WARNING = &"Warning"
+const SEVERITY_ERROR = &"Error"
+const SEVERITY_AUTO_FIX = &"Auto fix"
 
 const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
 const _ICON = preload("./icon.png")
