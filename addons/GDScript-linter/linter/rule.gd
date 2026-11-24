@@ -91,7 +91,7 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	for d in result:
 		d.merge({
 			"file": s.resource_path,
-			"severity": _get_severity(),
+			"severity": get_severity(),
 			"fix": fix,
 		})
 	return result
@@ -112,12 +112,16 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 func _get_property_info() -> Dictionary:
 	return {}
 
-func _get_severity() -> StringName:
+## Returns the severity setting for this rule.
+## If the editor setting exists (it should be created during plugin initialization),
+## returns its value. Otherwise, prints a warning and returns this rule's default
+## severity (defined by overriding [method _get_default_severity]).
+func get_severity() -> StringName:
 	var editor_settings := EditorInterface.get_editor_settings()
 	var setting := Plugin.SEVERITY_SETTINGS.path_join(get_rule_name())
 	if editor_settings.has_setting(setting):
 		return editor_settings.get_setting(setting)
-	print(setting, " does not exist")
+	push_warning(setting, " does not exist")
 	return _get_default_severity()
 
 ## Returns the dictionary describing this rule for creating its editor property.
@@ -140,7 +144,7 @@ func get_property_info() -> Dictionary:
 			{ 
 				"name": get_rule_name(),
 				"editor_docstring": get_rule_docstring(),
-				"severity": _get_severity(),
+				"severity": get_severity(),
 			}, 
 			true
 		)
@@ -150,7 +154,7 @@ func get_property_info() -> Dictionary:
 		"type": TYPE_BOOL,
 		"default": true,
 		"editor_docstring": get_rule_docstring(),
-		"severity": _get_severity(),
+		"severity": get_severity(),
 		#"hint": PROPERTY_HINT_FLAGS,
 		#"hint_string": ,
 	}

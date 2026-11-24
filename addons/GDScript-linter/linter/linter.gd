@@ -100,6 +100,8 @@ func _read_file(file: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for c in get_children():
 		if c is Rule:
+			if c.get_severity() == Plugin.SEVERITY_DISABLED:
+				continue
 			var setting := _get_editor_setting(c)
 			if setting is bool and not setting:
 				print_verbose(_rule_setting_string(c), " skipped")
