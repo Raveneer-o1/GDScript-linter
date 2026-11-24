@@ -57,15 +57,15 @@ func _get_rule_docstring() -> String:
 [b]camelCase:[/b] %s must use [b][i]camelCase[/i][/b].
 [b]PascalCase:[/b] %s must use [b][i]PascalCase[/i][/b].
 [b]CONSTANT_CASE:[/b] %s must use [b][i]CONSTANT_CASE[/i][/b]." % \
-[
-	_get_member_type_plural(),
-	_get_member_type_plural(),
-	_get_member_type_plural(),
-	_get_member_type_plural(),
-]
+		[
+			_get_member_type_plural().to_lower(),
+			_get_member_type_plural().to_lower(),
+			_get_member_type_plural().to_lower(),
+			_get_member_type_plural().to_lower(),
+		]
 
 func _get_rule_name() -> String:
-	return "Naming %s" % _get_member_type_plural()
+	return "naming/%s" % _get_member_type_plural()
 
 func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -75,6 +75,10 @@ func _get_violations(script: Script, _setting: Variant = null) -> Array[Dictiona
 		if not dict: continue
 		result.append(dict)
 	return result
+
+func _get_fix_tooltip() -> String:
+	return "This will replace all instantes of this member in this script " + \
+			"but will not rename other instanses in other scripts"
 
 func _form_violation_dict(object: Variant, script: Script, _setting: Variant) -> Dictionary:
 	var object_name := _get_object_name(object)
