@@ -76,6 +76,10 @@ func _go_through_directory(path: String) -> Array[Dictionary]:
 	dir.list_dir_begin()
 	var next := dir.get_next()
 	var ignored_dirs := _get_ignored_directories()
+	ignored_dirs = ignored_dirs.map(
+			func(s: String): 
+				return s.simplify_path()
+	)
 	while next:
 		if path.path_join(next) in ignored_dirs:
 			next = dir.get_next()
