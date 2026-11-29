@@ -12,6 +12,13 @@ const Rule = preload("rule.gd")
 func lint_directory(path := "res://") -> Array[Dictionary]:
 	return _go_through_directory(path)
 
+func get_rules() -> Array[Rule]:
+	var result: Array[Rule]
+	for c in get_children():
+		if c is Rule:
+			result.append(c)
+	return result
+
 ## Returns a list of rule descriptions obtained via
 ## [method "addons/GDScript-linter/linter/rule.gd".get_property_info].[br][br]
 ## Note: This does not return the rule objects themselves, only their property metadata.
@@ -123,3 +130,7 @@ func _rule_setting_string(rule: Rule) -> String:
 
 func _ready() -> void:
 	_init_rules()
+
+
+class Violation:
+	var hi

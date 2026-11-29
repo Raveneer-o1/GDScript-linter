@@ -5,6 +5,7 @@ var root_node: StyleScanner
 var dock: EditorDock
 
 static var plugin_folder: String = ""
+var _saver: SaveReactor
 
 const StyleScanner = preload("./main/style_scanner.gd")
 const SettingsDocs = preload("./settings_description/editor_settings_description.gd")
@@ -32,6 +33,7 @@ const SEVERITY_AUTO_FIX = &"Auto fix"
 
 const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
 const _ICON = preload("./icon.png")
+const SaveReactor = preload("./main/save_reactor.gd")
 
 func _enter_tree() -> void:
 	_find_folder()
@@ -39,6 +41,7 @@ func _enter_tree() -> void:
 	_create_new_dock()
 	_add_rule_settings()
 	root_node.scan_files()
+	_init_saver()
 
 func _find_folder() -> void:
 	var path := (get_script() as Script).resource_path
@@ -51,6 +54,9 @@ func _init_settings() -> void:
 	if not settings.has_setting(DIR_IGNORE_SETTING):
 		settings.set_setting(DIR_IGNORE_SETTING, ["res://addons"])
 		settings.set_initial_value(DIR_IGNORE_SETTING, ["res://addons"], true)
+
+func _init_saver() -> void:
+	_saver = SaveReactor.new(self)
 
 func _exit_tree() -> void:
 	#_remove_rule_settings()
@@ -125,3 +131,10 @@ func _create_new_dock() -> void:
 	dock.default_slot = EditorDock.DOCK_SLOT_BOTTOM
 	dock.add_child(root_node)
 	add_dock(dock)
+
+func _process(delta: float) -> void:
+	EditorInterface.get_script_editor().reload_open_files()
+	set_process(false)
+
+func reload_open_scripts() -> void:
+	set_process(true)

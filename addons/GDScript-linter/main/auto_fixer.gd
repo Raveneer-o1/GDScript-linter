@@ -4,11 +4,21 @@ extends Node
 const Plugin = preload("../plugin.gd")
 const StyleScanner = preload("./style_scanner.gd")
 const TreePopulator = preload("./tree_populator.gd")
+const Rule = preload("../linter/rule.gd")
 
 @onready var style_scanner: StyleScanner = $".."
 @onready var tree_populator: TreePopulator = $"../TreePopulator"
 
 var callback_mapping: Dictionary[TreeItem, Callable]
+
+func fix_script(script: Script, rule: Rule) -> void:
+	var violations := rule.get_violations(script, rule.get_editor_setting())
+	var callback: Callable = rule.get_fix().get("callback", Callable())
+	if not callback:
+		return
+	for violation in violations:
+		callback.call(script, violation)
+	#ResourceSaver.save(script)
 
 func register_fix(item: TreeItem, callback: Callable) -> void:
 	if callback_mapping.has(item):

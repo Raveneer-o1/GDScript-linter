@@ -10,7 +10,13 @@ const Plugin = preload("../plugin.gd")
 ## This method should return one of the values defined in the plugin's
 ## [constant SEVERITY_STRING] constant.
 func _get_default_severity() -> StringName:
-	return &"Warning"
+	return Plugin.SEVERITY_WARNING
+
+func _get_fix_tooltip() -> String:
+	return ""
+
+func _get_fix_button_texture() -> Texture2D:
+	return null
 
 ## Returns this rule's name formatted with [method String.to_snake_case].
 func get_rule_name() -> String:
@@ -26,6 +32,7 @@ func _fix(s: Script, what: Dictionary) -> void:
 
 func _fix_wrapper(s: Script, what: Dictionary) -> void:
 	_fix(s, what)
+	s.emit_changed()
 	var err := ResourceSaver.save(s)
 	if err != OK:
 		push_error("Save error: ", error_string(err))
@@ -34,12 +41,7 @@ func _fix_wrapper(s: Script, what: Dictionary) -> void:
 	if err != OK:
 		push_error("Reload error: ", error_string(err))
 		return
-
-func _get_fix_tooltip() -> String:
-	return ""
-
-func _get_fix_button_texture() -> Texture2D:
-	return null
+	
 
 ## Returns the dictionary defining the autiomatic fix. Has the following entries:[br][br]
 ## [code]callback[/code]: the method used to attempt automatic fixes for
@@ -108,7 +110,9 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 ## the linter when the user disables it. If you use any other property type, it is
 ## your responsibility to provide a way to disable the rule and to handle the value
 ## set by the user (the rule is invoked for any non‑bool property type regardless
-## of its actual value).
+## of its actual value). [br][br]
+## [b]Note 2:[/b] The user can still disable the rule by setting the warning setting
+## to [b]Disable[/b], even if this setting does not provide such functionality.
 func _get_property_info() -> Dictionary:
 	return {}
 
