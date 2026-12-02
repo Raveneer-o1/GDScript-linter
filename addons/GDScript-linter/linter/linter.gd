@@ -130,7 +130,3 @@ func _rule_setting_string(rule: Rule) -> String:
 
 func _ready() -> void:
 	_init_rules()
-
-
-class Violation:
-	var hi

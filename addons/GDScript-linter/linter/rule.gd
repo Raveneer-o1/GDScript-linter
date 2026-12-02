@@ -32,7 +32,6 @@ func _fix(s: Script, what: Dictionary) -> void:
 
 func _fix_wrapper(s: Script, what: Dictionary) -> void:
 	_fix(s, what)
-	s.emit_changed()
 	var err := ResourceSaver.save(s)
 	if err != OK:
 		push_error("Save error: ", error_string(err))
