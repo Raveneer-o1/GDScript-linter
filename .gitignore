@@ -8,3 +8,4 @@ project.godot
 kanban_tasks_data.kanban
 /addons/GDScript-linter/.lintignore
 /tests/
+/addons/GDScript-linter/icons/inkscape/

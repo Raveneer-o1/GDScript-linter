@@ -1,12 +1,18 @@
 [gd_scene format=3 uid="uid://bb26ggbrqgma3"]
 
 [ext_resource type="Script" uid="uid://chysuyg886vtv" path="res://addons/GDScript-linter/main/style_scanner.gd" id="1_irj0u"]
+[ext_resource type="Script" uid="uid://di1jjanvq2d35" path="res://addons/GDScript-linter/main/visible_buttons_h_box_container.gd" id="2_g58tu"]
 [ext_resource type="Texture2D" uid="uid://betpqrb7hccef" path="res://addons/GDScript-linter/icons/change.png" id="2_jgnuo"]
 [ext_resource type="Script" uid="uid://c5qbslsv2vq1f" path="res://addons/GDScript-linter/linter/linter.gd" id="2_nkj86"]
+[ext_resource type="Texture2D" uid="uid://dkwcbtq26hvae" path="res://addons/GDScript-linter/icons/error.svg" id="2_u2mfo"]
 [ext_resource type="Script" uid="uid://dt5e0uoqt3y6m" path="res://addons/GDScript-linter/main/filter.gd" id="3_sogxr"]
 [ext_resource type="Script" uid="uid://bxwl5u08qwphc" path="res://addons/GDScript-linter/main/tree_populator.gd" id="4_1kewt"]
+[ext_resource type="Texture2D" uid="uid://326djnhpnyae" path="res://addons/GDScript-linter/icons/warning.svg" id="4_m8jiv"]
+[ext_resource type="Texture2D" uid="uid://boxq801hlqh47" path="res://addons/GDScript-linter/icons/note.svg" id="5_ya5t5"]
 [ext_resource type="Script" uid="uid://dfpby821kj8yu" path="res://addons/GDScript-linter/main/auto_fixer.gd" id="6_3wfx2"]
+[ext_resource type="Texture2D" uid="uid://bh1k26b43gipo" path="res://addons/GDScript-linter/icons/info.svg" id="6_jshf7"]
 [ext_resource type="Script" uid="uid://cwks4npx0yww" path="res://addons/GDScript-linter/main/ignore_manager.gd" id="7_4th2g"]
+[ext_resource type="Texture2D" uid="uid://d08nkqrxkxi81" path="res://addons/GDScript-linter/icons/disabled.svg" id="7_30xn1"]
 
 [node name="StyleScanner" type="VBoxContainer" unique_id=854361769]
 anchors_preset = 15
@@ -44,6 +50,38 @@ scroll_fit_content_height = true
 [node name="MatchCase_Filter_CheckBox" type="CheckBox" parent="Filter_HBoxContainer" unique_id=1823706302]
 layout_mode = 2
 text = "Match case"
+
+[node name="VisibleButtons_HBoxContainer" type="HBoxContainer" parent="Filter_HBoxContainer" unique_id=449007648]
+layout_mode = 2
+script = ExtResource("2_g58tu")
+
+[node name="ErrorButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1855025006]
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+icon = ExtResource("2_u2mfo")
+
+[node name="WarningButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1598492104]
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+icon = ExtResource("4_m8jiv")
+
+[node name="NoteButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=2035359849]
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+icon = ExtResource("5_ya5t5")
+
+[node name="InfoButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=616861655]
+layout_mode = 2
+toggle_mode = true
+icon = ExtResource("6_jshf7")
+
+[node name="DisabledButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1574630321]
+layout_mode = 2
+toggle_mode = true
+icon = ExtResource("7_30xn1")
 
 [node name="FixAll_Button" type="Button" parent="Filter_HBoxContainer" unique_id=476437526]
 layout_mode = 2
