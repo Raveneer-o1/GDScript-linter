@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://dt5e0uoqt3y6m" path="res://addons/GDScript-linter/main/filter.gd" id="3_sogxr"]
 [ext_resource type="Script" uid="uid://bxwl5u08qwphc" path="res://addons/GDScript-linter/main/tree_populator.gd" id="4_1kewt"]
 [ext_resource type="Script" uid="uid://dfpby821kj8yu" path="res://addons/GDScript-linter/main/auto_fixer.gd" id="6_3wfx2"]
+[ext_resource type="Script" uid="uid://cwks4npx0yww" path="res://addons/GDScript-linter/main/ignore_manager.gd" id="7_4th2g"]
 
 [node name="StyleScanner" type="VBoxContainer" unique_id=854361769]
 anchors_preset = 15
@@ -68,6 +69,9 @@ script = ExtResource("4_1kewt")
 
 [node name="AutoFixer" type="Node" parent="." unique_id=2131230291]
 script = ExtResource("6_3wfx2")
+
+[node name="IgnoreManager" type="Node" parent="AutoFixer" unique_id=1704804139]
+script = ExtResource("7_4th2g")
 
 [connection signal="pressed" from="HBoxContainer/Rescan_Button" to="." method="_on_rescan_button_pressed"]
 [connection signal="pressed" from="HBoxContainer/ReloadRules_Button" to="." method="_on_reload_rules_button_pressed"]

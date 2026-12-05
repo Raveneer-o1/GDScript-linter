@@ -31,6 +31,7 @@ const SEVERITY_NOTE = &"Note"
 const SEVERITY_WARNING = &"Warning"
 const SEVERITY_ERROR = &"Error"
 const SEVERITY_AUTO_FIX = &"Auto fix"
+const IGNORE_MEMBERS_SETTING = PLUGIN_SETTINGS + &"ignore_metadata"
 
 const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
 const _ICON = preload("./icon.png")

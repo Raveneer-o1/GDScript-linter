@@ -5,9 +5,11 @@ const Plugin = preload("../plugin.gd")
 const StyleScanner = preload("./style_scanner.gd")
 const TreePopulator = preload("./tree_populator.gd")
 const Rule = preload("../linter/rule.gd")
+const IgnoreManager = preload("./ignore_manager.gd")
 
 @onready var style_scanner: StyleScanner = $".."
 @onready var tree_populator: TreePopulator = $"../TreePopulator"
+@onready var ignore_manager: IgnoreManager = $IgnoreManager
 
 var callback_mapping: Dictionary[TreeItem, Callable]
 
@@ -21,8 +23,8 @@ func fix_script(script: Script, rule: Rule) -> void:
 		return
 	var violations := rule.get_violations(script, rule.get_editor_setting())
 	for violation in violations:
-		callback.call(script, violation)
-	#ResourceSaver.save(script)
+		if not _is_ignored(script, violation):
+			callback.call(script, violation)
 
 ## Registers the provided auto‑fix [param callback] for the given tree [param item].
 ## Must be called before [method fix] can be used for that item.[br]
@@ -89,3 +91,10 @@ func _get_script(item: TreeItem) -> Script:
 	var script := load(file_name)
 	if script is not Script: return
 	return script
+
+func _is_ignored(script: Script, violation: Dictionary) -> bool:
+	var member: String = violation.get("member", "")
+	if not member: 
+		push_error("Member if not defined")
+		return true
+	return ignore_manager.is_ignored(script, member)
