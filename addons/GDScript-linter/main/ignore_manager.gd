@@ -24,7 +24,7 @@ func set_ignored_file(file: String, member: String, value: bool) -> void:
 	var uid := _get_uid_if_valid_script(file)
 	if not uid:
 		return
-	_ignores[uid + " " + member] = value
+	_ignores[_get_key_string(uid, member)] = value
 
 ## Returns whether the given [param member] of [param script] should be ignored
 ## by the linter. [br][br]
@@ -46,7 +46,7 @@ func is_ignored_file(file: String, member: String) -> bool:
 	var uid := _get_uid_if_valid_script(file)
 	if not uid:
 		return true
-	return _ignores.get(uid + " " + member, false)
+	return _ignores.get(_get_key_string(uid, member), false)
 
 func _get_uid_if_valid_script(file: String) -> String:
 	if not FileAccess.file_exists(file):
