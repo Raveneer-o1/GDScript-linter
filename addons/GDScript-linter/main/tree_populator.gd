@@ -11,7 +11,7 @@ const AutoFixer = preload("./auto_fixer.gd")
 var _file_to_item: Dictionary[String, TreeItem]
 
 const DEFAULT_TITLES = ["file", "line", "member", "description"]
-const WIDTHS = [150, -80, 50, 100, -20]
+const WIDTHS = [150, -80, 50, 100, -20, -20]
 const _ROOT_INDEX = 0
 const ICON = preload("uid://betpqrb7hccef")
 
@@ -28,6 +28,19 @@ func _add_item(dict: Dictionary) -> void:
 	var current_item := _create_item(dict)
 	for key in dict:
 		_populate_item(current_item, key, dict)
+		_add_ignore_checkbox(current_item, dict)
+
+func _add_ignore_checkbox(current_item: TreeItem, dict: Dictionary) -> void:
+	var index := _get_titles().find("ignore")
+	if index < 0:
+		push_error("Invalid titles structure")
+		return
+	current_item.set_cell_mode(index, TreeItem.CELL_MODE_CHECK)
+	current_item.set_editable(index, true)
+	current_item.set_checked(
+		index,
+		auto_fixer.ignore_manager.is_ignored_file(dict["file"], dict["member"])
+	)
 
 func _populate_item(current_item: TreeItem, key: String, dict: Dictionary) -> void:
 	var i := _get_titles().find(key)
@@ -95,6 +108,7 @@ func _get_titles() -> Array:
 	var i := _get_root_index()
 	var result := DEFAULT_TITLES.duplicate()
 	result.append("fix")
+	result.append("ignore")
 	if i == 0: return result
 	var root_title: String = DEFAULT_TITLES[i]
 	result.remove_at(i)

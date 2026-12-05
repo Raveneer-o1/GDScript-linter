@@ -72,11 +72,11 @@ func _on_tree_item_activated() -> void:
 	else: EditorInterface.edit_script(script)
 
 func _on_tree_item_edited() -> void:
-	var col = tree_populator._get_titles().find("fix")
-	print(col)
+	var col = tree_populator._get_titles().find("ignore")
 	if tree.get_edited_column() != col: return
-	var item := tree.get_edited()
-	auto_fixer.fix(item)
+	print(col)
+	#var item := tree.get_edited()
+	#auto_fixer.fix(item)
 
 func _on_tree_button_clicked(
 	item: TreeItem, 
