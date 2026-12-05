@@ -15,34 +15,49 @@ const WIDTHS = [150, -80, 50, 100, -20]
 const _ROOT_INDEX = 0
 const ICON = preload("uid://betpqrb7hccef")
 
+## Replaces current content of the main dock with the provided items.
+## Each dictionary should have the keys corresponding to the titles of the dock.
 func add_items(arr: Array[Dictionary]) -> void:
 	_clean_tree()
 	for dict in arr:
-		var file_item := _get_root_entry(str(dict.get(_get_root_title(), "")))
-		if not file_item: continue
-		
-		var file_name: String = str(dict.get(_get_root_title(), ""))
-		file_name = file_name.get_slice("/", file_name.get_slice_count("/") - 1)
-		var current_item := tree.create_item(file_item)
-		#current_item.set_text_alignment(0, HORIZONTAL_ALIGNMENT_RIGHT)
-		current_item.set_text(_ROOT_INDEX, file_name)
-		current_item.set_custom_color(
-			_ROOT_INDEX, 
-			_editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
-		)
-		
-		for key in dict:
-			var i := _get_titles().find(key)
-			if key == "description":
-				current_item.set_custom_color(i, _get_description_color(dict.get("severity", &"")))
-			if key == _get_root_title(): continue
-			if key == "fix":
-				_add_fix_button(current_item, dict)
-				continue
-			if i < 0: continue
-			current_item.set_text(i, str(dict[key]))
+		_add_item(dict)
 	info_label.text = "Found %d violations in %d files" % [arr.size(), _file_to_item.size()]
 	info_label.modulate = _editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
+
+func _add_item(dict: Dictionary) -> void:
+	var current_item := _create_item(dict)
+	for key in dict:
+		_populate_item(current_item, key, dict)
+
+func _populate_item(current_item: TreeItem, key: String, dict: Dictionary) -> void:
+	var i := _get_titles().find(key)
+	if key == "description":
+		current_item.set_custom_color(
+			i, 
+			_get_description_color(dict.get("severity", &""))
+		)
+	if key == _get_root_title(): return
+	if key == "fix":
+		_add_fix_button(current_item, dict)
+		return
+	if i < 0: return
+	current_item.set_text(i, str(dict[key]))
+
+func _create_item(dict: Dictionary) -> TreeItem:
+	var root_item := _get_root_entry(str(dict.get(_get_root_title(), "")))
+	if not root_item: return null
+	
+	var root_value: String = str(dict.get(_get_root_title(), ""))
+	# in case root is file name
+	root_value = root_value.get_slice("/", root_value.get_slice_count("/") - 1)
+	var current_item := tree.create_item(root_item)
+	
+	current_item.set_text(_ROOT_INDEX, root_value)
+	current_item.set_custom_color(
+		_ROOT_INDEX, 
+		_editor_color("font_placeholder_color", Color(0.6, 0.6, 0.6))
+	)
+	return current_item
 
 func _clean_tree() -> void:
 	_file_to_item.clear()
@@ -130,7 +145,7 @@ func _get_description_color(severity: StringName) -> Color:
 		Plugin.SEVERITY_ERROR:
 			return Color.DARK_RED
 		Plugin.SEVERITY_AUTO_FIX:
-			return Color.BLUE
+			return Color.SKY_BLUE
 		Plugin.SEVERITY_DISABLED:
 			return Color(0.6, 0.6, 0.6)
 	return Color.WHITE
