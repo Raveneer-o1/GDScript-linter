@@ -123,13 +123,16 @@ func _get_description_color(severity: StringName) -> Color:
 	#print(severity)
 	if not severity: return Color.WHITE
 	match severity:
-		&"Note":
+		Plugin.SEVERITY_NOTE:
 			return Color.PALE_GREEN
-		&"Warning":
+		Plugin.SEVERITY_WARNING:
 			return Color.GOLD
-		&"Error":
+		Plugin.SEVERITY_ERROR:
 			return Color.DARK_RED
-			#return _editor_color()
+		Plugin.SEVERITY_AUTO_FIX:
+			return Color.BLUE
+		Plugin.SEVERITY_DISABLED:
+			return Color(0.6, 0.6, 0.6)
 	return Color.WHITE
 
 func _editor_color(color_name: String, fallback: Color) -> Color:
