@@ -3,6 +3,7 @@ extends HBoxContainer
 
 const Plugin = preload("../plugin.gd")
 const StyleScanner = preload("./style_scanner.gd")
+const SettingsDocs = Plugin.SettingsDocs
 
 const EDITOR_SETTINGS = Plugin.PLUGIN_SETTINGS + &"visible_rules/"
 const NOTE_EDITOR_SETTINGS = EDITOR_SETTINGS + &"note"
@@ -35,25 +36,48 @@ func _ready() -> void:
 		if c is not Button:
 			continue
 		_connect_button.call_deferred(c)
-	_update_buttons()
+	update_buttons()
 
 func _init_settings() -> void:
-	_init_setting(NOTE_EDITOR_SETTINGS, true)
-	_init_setting(WARNING_EDITOR_SETTINGS, true)
-	_init_setting(ERROR_EDITOR_SETTINGS, true)
-	_init_setting(INFO_EDITOR_SETTINGS, true)
-	_init_setting(DISABLE_EDITOR_SETTINGS, false)
+	# Default values are defined here.
+	_init_setting(
+		NOTE_EDITOR_SETTINGS,
+		false,
+		"Controls whether violations marked as notes are visible in the dock.",
+	)
+	_init_setting(
+		WARNING_EDITOR_SETTINGS,
+		true,
+		"Controls whether violations marked as warnings are visible in the dock.",
+	)
+	_init_setting(
+		ERROR_EDITOR_SETTINGS,
+		true,
+		"Controls whether violations marked as errors are visible in the dock.",
+	)
+	_init_setting(
+		INFO_EDITOR_SETTINGS,
+		false,
+		"Controls whether violations set to be fixed on save are visible in the dock.",
+	)
+	_init_setting(
+		DISABLE_EDITOR_SETTINGS,
+		false,
+		"Controls whether violations that were detected but set to be ignored are visible in the dock.",
+	)
 
-func _init_setting(setting: StringName, value: bool) -> void:
+func _init_setting(setting: StringName, value: bool, docstring := "") -> void:
 	var editor_settings := EditorInterface.get_editor_settings()
 	if not editor_settings.has_setting(setting):
 		editor_settings.set_setting(setting, value)
 	editor_settings.set_initial_value(setting, value, false)
+	if docstring:
+		SettingsDocs.set_editor_setting_desc(setting, docstring)
 
 func _connect_button(b: Button) -> void:
 	b.toggled.connect(style_scanner.filter.update_visibility.call_deferred.unbind(1))
 
-func _update_buttons() -> void:
+func update_buttons() -> void:
 	$ErrorButton.set_pressed_no_signal(not get_setting_value(Plugin.SEVERITY_ERROR))
 	$WarningButton.set_pressed_no_signal(not get_setting_value(Plugin.SEVERITY_WARNING))
 	$NoteButton.set_pressed_no_signal(not get_setting_value(Plugin.SEVERITY_NOTE))
