@@ -58,6 +58,7 @@ script = ExtResource("2_g58tu")
 [node name="ErrorButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1855025006]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
+tooltip_text = "Hide violations maked as errors"
 toggle_mode = true
 icon = ExtResource("2_u2mfo")
 expand_icon = true
@@ -65,6 +66,7 @@ expand_icon = true
 [node name="WarningButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1598492104]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
+tooltip_text = "Hide violations maked as warnings"
 toggle_mode = true
 icon = ExtResource("4_m8jiv")
 expand_icon = true
@@ -72,6 +74,7 @@ expand_icon = true
 [node name="NoteButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=2035359849]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
+tooltip_text = "Hide violations maked as notes"
 toggle_mode = true
 icon = ExtResource("5_ya5t5")
 expand_icon = true
@@ -79,6 +82,7 @@ expand_icon = true
 [node name="InfoButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=616861655]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
+tooltip_text = "Hide members to be fixed on save"
 toggle_mode = true
 button_pressed = true
 icon = ExtResource("6_jshf7")
@@ -87,6 +91,7 @@ expand_icon = true
 [node name="DisabledButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1574630321]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
+tooltip_text = "Hide ignored members"
 toggle_mode = true
 button_pressed = true
 icon = ExtResource("7_30xn1")

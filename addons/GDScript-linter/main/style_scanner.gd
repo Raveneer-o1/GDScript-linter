@@ -7,6 +7,7 @@ const SettingsDocs = preload("../settings_description/editor_settings_descriptio
 const Filter = preload("./filter.gd")
 const AutoFixer = preload("./auto_fixer.gd")
 const Populator = preload("./tree_populator.gd")
+const VisibleButtons = preload("./visible_buttons_h_box_container.gd")
 
 #const _ROOT_TITLE = TITLES[ROOT_INDEX]
 
@@ -18,6 +19,7 @@ const Populator = preload("./tree_populator.gd")
 @onready var filter_text_edit: TextEdit = $Filter_HBoxContainer/Filter_TextEdit
 @onready var tree_populator: Populator = $TreePopulator
 @onready var auto_fixer: AutoFixer = $AutoFixer
+@onready var visible_buttons: VisibleButtons = $Filter_HBoxContainer/VisibleButtons_HBoxContainer
 
 func _ready() -> void:
 	_init_settings()
@@ -56,6 +58,7 @@ func _init_settings() -> void:
 func scan_files() -> void:
 	auto_fixer.clear_fixes()
 	tree_populator.add_items(linter.lint_directory())
+	visible_buttons.update_buttons()
 	filter.update_visibility()
 
 func _on_rescan_button_pressed() -> void:
