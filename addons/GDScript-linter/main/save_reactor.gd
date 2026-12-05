@@ -21,6 +21,7 @@ func _on_file_saved(res: Resource) -> void:
 		if r.get_severity() == Plugin.SEVERITY_AUTO_FIX:
 			#print(r.get_rule_name())
 			fixer.fix_script(script, r)
+	# FIXME: this messes up when saving several scripts at once
 	_reload_script(
 		EditorInterface.get_script_editor().get_current_editor().get_base_editor(),
 		script.source_code,
