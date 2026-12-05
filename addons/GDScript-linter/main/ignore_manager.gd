@@ -32,7 +32,10 @@ func set_ignored_file(file: String, member: String, value: bool) -> void:
 ## are invalid, the linter should ignore the member)[br][br]
 ## See also: [method is_ignored_file].
 func is_ignored(script: Script, member: String) -> bool:
-	return _ignores.get(_get_key(script, member), true)
+	var key := _get_key(script, member)
+	if not key:
+		return true
+	return _ignores.get(key, false)
 
 ## Returns whether the specified [param member] in the given [param file] should be
 ## ignored by the linter. [br][br]
@@ -69,6 +72,7 @@ func _get_key_string(uid: String, member: String) -> String:
 	return uid + " " + member
 
 func _ready() -> void:
+	Plugin.instance.cleanup_triggered.connect(_save_file)
 	_init_setting.call_deferred()
 	_read_file.call_deferred()
 

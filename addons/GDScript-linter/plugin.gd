@@ -5,8 +5,10 @@ var root_node: StyleScanner
 var dock: EditorDock
 
 static var plugin_folder: String = ""
+static var instance: Plugin
 var _saver: SaveReactor
 
+const Plugin = preload("./plugin.gd")
 const StyleScanner = preload("./main/style_scanner.gd")
 const SettingsDocs = preload("./settings_description/editor_settings_description.gd")
 const SaveReactor = preload("./main/save_reactor.gd")
@@ -36,12 +38,15 @@ const IGNORE_MEMBERS_SETTING = PLUGIN_SETTINGS + &"ignore_metadata"
 const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
 const _ICON = preload("./icon.png")
 
+signal cleanup_triggered
+
 func _enter_tree() -> void:
+	instance = self
 	_find_folder()
 	_init_settings()
 	_create_new_dock()
 	_add_rule_settings()
-	root_node.scan_files()
+	root_node.scan_files.call_deferred()
 	_init_saver()
 
 func _find_folder() -> void:
@@ -60,8 +65,9 @@ func _init_saver() -> void:
 	_saver = SaveReactor.new(self)
 
 func _exit_tree() -> void:
-	#_remove_rule_settings()
+	cleanup_triggered.emit()
 	_remove_root()
+	instance = null
 
 func _remove_rule_settings(except := {}) -> void:
 	var settings := EditorInterface.get_editor_settings()
