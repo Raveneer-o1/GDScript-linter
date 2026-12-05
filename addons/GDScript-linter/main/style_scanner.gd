@@ -4,8 +4,8 @@ extends VBoxContainer
 const Linter = preload("../linter/linter.gd")
 const Plugin = preload("../plugin.gd")
 const SettingsDocs = preload("../settings_description/editor_settings_description.gd")
-const Filter := preload("./filter.gd")
-const AutoFixer := preload("./auto_fixer.gd")
+const Filter = preload("./filter.gd")
+const AutoFixer = preload("./auto_fixer.gd")
 const Populator = preload("./tree_populator.gd")
 
 #const _ROOT_TITLE = TITLES[ROOT_INDEX]
@@ -85,7 +85,6 @@ func _on_tree_button_clicked(
 	mouse_button_index: int
 ) -> void:
 	auto_fixer.fix(item)
-
 
 func _on_tree_column_title_clicked(column: int, mouse_button_index: int) -> void:
 	var title := tree.get_column_title(column).to_lower()
