@@ -56,32 +56,41 @@ layout_mode = 2
 script = ExtResource("2_g58tu")
 
 [node name="ErrorButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1855025006]
+custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 toggle_mode = true
-button_pressed = true
 icon = ExtResource("2_u2mfo")
+expand_icon = true
 
 [node name="WarningButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1598492104]
+custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 toggle_mode = true
-button_pressed = true
 icon = ExtResource("4_m8jiv")
+expand_icon = true
 
 [node name="NoteButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=2035359849]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+toggle_mode = true
+icon = ExtResource("5_ya5t5")
+expand_icon = true
+
+[node name="InfoButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=616861655]
+custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 toggle_mode = true
 button_pressed = true
-icon = ExtResource("5_ya5t5")
-
-[node name="InfoButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=616861655]
-layout_mode = 2
-toggle_mode = true
 icon = ExtResource("6_jshf7")
+expand_icon = true
 
 [node name="DisabledButton" type="Button" parent="Filter_HBoxContainer/VisibleButtons_HBoxContainer" unique_id=1574630321]
+custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 toggle_mode = true
+button_pressed = true
 icon = ExtResource("7_30xn1")
+expand_icon = true
 
 [node name="FixAll_Button" type="Button" parent="Filter_HBoxContainer" unique_id=476437526]
 layout_mode = 2
@@ -115,6 +124,11 @@ script = ExtResource("7_4th2g")
 [connection signal="pressed" from="HBoxContainer/ReloadRules_Button" to="." method="_on_reload_rules_button_pressed"]
 [connection signal="text_changed" from="Filter_HBoxContainer/Filter_TextEdit" to="Filter" method="_on_filter_text_edit_text_changed"]
 [connection signal="toggled" from="Filter_HBoxContainer/MatchCase_Filter_CheckBox" to="Filter" method="_on_match_case_filter_check_box_toggled"]
+[connection signal="toggled" from="Filter_HBoxContainer/VisibleButtons_HBoxContainer/ErrorButton" to="Filter_HBoxContainer/VisibleButtons_HBoxContainer" method="_on_error_button_toggled"]
+[connection signal="toggled" from="Filter_HBoxContainer/VisibleButtons_HBoxContainer/WarningButton" to="Filter_HBoxContainer/VisibleButtons_HBoxContainer" method="_on_warning_button_toggled"]
+[connection signal="toggled" from="Filter_HBoxContainer/VisibleButtons_HBoxContainer/NoteButton" to="Filter_HBoxContainer/VisibleButtons_HBoxContainer" method="_on_note_button_toggled"]
+[connection signal="toggled" from="Filter_HBoxContainer/VisibleButtons_HBoxContainer/InfoButton" to="Filter_HBoxContainer/VisibleButtons_HBoxContainer" method="_on_info_button_toggled"]
+[connection signal="toggled" from="Filter_HBoxContainer/VisibleButtons_HBoxContainer/DisabledButton" to="Filter_HBoxContainer/VisibleButtons_HBoxContainer" method="_on_disabled_button_toggled"]
 [connection signal="pressed" from="Filter_HBoxContainer/FixAll_Button" to="." method="_on_fix_all_button_pressed"]
 [connection signal="button_clicked" from="Tree" to="." method="_on_tree_button_clicked"]
 [connection signal="column_title_clicked" from="Tree" to="." method="_on_tree_column_title_clicked"]

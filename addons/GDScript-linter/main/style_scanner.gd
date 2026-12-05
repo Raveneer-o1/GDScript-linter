@@ -56,6 +56,7 @@ func _init_settings() -> void:
 func scan_files() -> void:
 	auto_fixer.clear_fixes()
 	tree_populator.add_items(linter.lint_directory())
+	filter.update_visibility()
 
 func _on_rescan_button_pressed() -> void:
 	scan_files()

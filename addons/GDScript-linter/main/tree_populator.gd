@@ -3,10 +3,12 @@ extends Node
 
 const Plugin = preload("../plugin.gd")
 const AutoFixer = preload("./auto_fixer.gd")
+const StyleScanner = preload("./style_scanner.gd")
 
 @onready var tree: Tree = $"../Tree"
 @onready var info_label: Label = $"../HBoxContainer/Info_Label"
 @onready var auto_fixer: AutoFixer = $"../AutoFixer"
+@onready var style_scanner: StyleScanner = $".."
 
 var _file_to_item: Dictionary[String, TreeItem]
 
@@ -45,9 +47,19 @@ func _add_ignore_checkbox(current_item: TreeItem, dict: Dictionary) -> void:
 func _populate_item(current_item: TreeItem, key: String, dict: Dictionary) -> void:
 	var i := _get_titles().find(key)
 	if key == "description":
+		var severity: StringName = dict.get("severity", &"")
 		current_item.set_custom_color(
 			i, 
-			_get_description_color(dict.get("severity", &""))
+			_get_description_color(severity)
+		)
+		if style_scanner.auto_fixer.ignore_manager.is_ignored_file(
+			dict.get("file", ""), 
+			dict.get("member", ""),
+		):
+			severity = Plugin.SEVERITY_DISABLED
+		current_item.set_metadata(
+			i,
+			severity
 		)
 	if key == _get_root_title(): return
 	if key == "fix":
