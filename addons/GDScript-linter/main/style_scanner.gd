@@ -72,11 +72,21 @@ func _on_tree_item_activated() -> void:
 	else: EditorInterface.edit_script(script)
 
 func _on_tree_item_edited() -> void:
-	var col = tree_populator._get_titles().find("ignore")
-	if tree.get_edited_column() != col: return
-	print(col)
-	#var item := tree.get_edited()
-	#auto_fixer.fix(item)
+	_update_ignore()
+
+func _update_ignore() -> void:
+	var expected_col = tree_populator._get_titles().find("ignore")
+	var col := tree.get_edited_column()
+	if col != expected_col: return
+	var item := tree.get_edited()
+	var value := item.is_checked(col)
+	var member_col := tree_populator._get_titles().find("member")
+	if member_col < 0:
+		push_error("Invalid structure of the titles: 'members' not found")
+		return
+	var member := item.get_text(member_col)
+	var script := auto_fixer._get_script(item)
+	auto_fixer.ignore_manager.set_ignored(script, member, value)
 
 func _on_tree_button_clicked(
 	item: TreeItem, 

@@ -8,6 +8,24 @@ const DEFAULT_IGNORE_FILE = ".lintignore"
 
 var _ignores: Dictionary[String, bool]
 
+## Marks the given [param member] of [param script] as ignored by the linter
+## when [param value] is [code]true[/code], or removes the ignore status when
+## [param value] is [code]false[/code].
+func set_ignored(script: Script, member: String, value: bool) -> void:
+	if not script: return
+	var key := _get_key(script, member)
+	if not key: return
+	_ignores[key] = value
+
+## Marks the given [param member] of [param script] as ignored by the linter
+## when [param value] is [code]true[/code], or removes the ignore status when
+## [param value] is [code]false[/code].
+func set_ignored_file(file: String, member: String, value: bool) -> void:
+	var uid := _get_uid_if_valid_script(file)
+	if not uid:
+		return
+	_ignores[uid + " " + member] = value
+
 ## Returns whether the given [param member] of [param script] should be ignored
 ## by the linter. [br][br]
 ## Any invalid input returns [code]true[/code] (i.e., if the arguments
@@ -22,22 +40,33 @@ func is_ignored(script: Script, member: String) -> bool:
 ## faster when the script is not already loaded, because it does not load the
 ## resource from disk.
 func is_ignored_file(file: String, member: String) -> bool:
-	if not FileAccess.file_exists(file):
-		push_warning("file '%s' does not exist" % file)
-		return true
-	if not file.ends_with(".gd"):
-		push_warning("file '%s' is not a script" % file)
-		return true
-	var uid := ResourceUID.path_to_uid(file)
-	if uid == file:
-		push_warning("file '%s' does not have a corresponding UID")
+	var uid := _get_uid_if_valid_script(file)
+	if not uid:
 		return true
 	return _ignores.get(uid + " " + member, false)
 
+func _get_uid_if_valid_script(file: String) -> String:
+	if not FileAccess.file_exists(file):
+		push_warning("file '%s' does not exist" % file)
+		return ""
+	if not file.ends_with(".gd"):
+		push_warning("file '%s' is not a script" % file)
+		return ""
+	var uid := ResourceUID.path_to_uid(file)
+	if uid == file:
+		push_warning("file '%s' does not have a corresponding UID")
+		return ""
+	return uid
+
 func _get_key(script: Script, member: String) -> String:
 	var key: String = ResourceUID.path_to_uid(script.resource_path)
-	key += " " + member
-	return key
+	if key == script.resource_path:
+		push_error("%s doesn't have an associated UID" % script.resource_path)
+		return ""
+	return _get_key_string(key, member)
+
+func _get_key_string(uid: String, member: String) -> String:
+	return uid + " " + member
 
 func _ready() -> void:
 	_init_setting.call_deferred()
@@ -63,8 +92,12 @@ func _save_file() -> void:
 	var file := _get_ignore_file(FileAccess.ModeFlags.WRITE)
 	if not file: return
 	for key in _ignores:
+		if not _ignores[key]: continue
 		if not file.store_line(key):
-			push_error("An error occurred during writing the metadata")
+			push_error(
+				"An error occurred during writing the metadata: ", 
+				error_string(file.get_error())
+			)
 			file.close()
 			return
 	file.close()
