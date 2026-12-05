@@ -6,3 +6,5 @@ project.godot
 /addons/*
 !/addons/GDScript-linter/
 kanban_tasks_data.kanban
+/addons/GDScript-linter/.lintignore
+/tests/
