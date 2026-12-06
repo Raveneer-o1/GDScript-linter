@@ -66,7 +66,7 @@ func _populate_item(current_item: TreeItem, key: String, dict: Dictionary) -> vo
 		_add_fix_button(current_item, dict)
 		return
 	if i < 0: return
-	current_item.set_text(i, str(dict[key]))
+	current_item.set_text(i, str(dict.get(key, "")))
 
 func _create_item(dict: Dictionary) -> TreeItem:
 	var root_item := _get_root_entry(str(dict.get(_get_root_title(), "")))

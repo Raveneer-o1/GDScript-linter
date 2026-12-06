@@ -90,6 +90,10 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	var result := _get_violations(s, setting)
 	var fix := get_fix()
 	for d in result:
+		if not d.has("member"):
+			push_error("%s reported invalid violation: 'member' is missing" % get_rule_name())
+			print(d)
+			continue
 		d.merge({
 			"file": s.resource_path,
 			"severity": get_severity(),
