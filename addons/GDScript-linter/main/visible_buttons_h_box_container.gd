@@ -14,6 +14,8 @@ const DISABLE_EDITOR_SETTINGS = EDITOR_SETTINGS + &"ignored"
 
 @onready var style_scanner: StyleScanner = $"../.."
 
+## Returns the editor setting value defining whether the violation with the
+## provided [param severity] should be visible in the dock.
 func get_setting_value(severity: StringName) -> bool:
 	var editor_settings := EditorInterface.get_editor_settings()
 	match severity:
@@ -77,6 +79,7 @@ func _init_setting(setting: StringName, value: bool, docstring := "") -> void:
 func _connect_button(b: Button) -> void:
 	b.toggled.connect(style_scanner.filter.update_visibility.call_deferred.unbind(1))
 
+## Updates the current state of the buttons in the dock to match the editor settings.
 func update_buttons() -> void:
 	$ErrorButton.set_pressed_no_signal(not get_setting_value(Plugin.SEVERITY_ERROR))
 	$WarningButton.set_pressed_no_signal(not get_setting_value(Plugin.SEVERITY_WARNING))
