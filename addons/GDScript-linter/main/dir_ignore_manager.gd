@@ -30,7 +30,8 @@ func _dirs_to_glob(arr: Array) -> void:
 		var str := arr[i] as String
 		if FileAccess.file_exists(str):
 			continue
-		arr[i] = str.path_join("*")
+		if not str.ends_with("*"):
+			arr[i] = str.path_join("*")
 	
 	# technically this allows for faster array modifications
 	indexes_to_remove.reverse()
