@@ -15,6 +15,10 @@ func _on_file_saved(res: Resource) -> void:
 	if not _plugin or res is not Script:
 		return
 	
+	if _plugin.root_node.auto_fixer.ignore_manager. \
+			is_file_in_ignored_directory(res.resource_path):
+		return
+	
 	var script := res as Script
 	var modified := false
 	

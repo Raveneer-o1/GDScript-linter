@@ -16,7 +16,8 @@ var callback_mapping: Dictionary[TreeItem, Callable]
 ## Applies the auto-fix provided by the specified [param rule] to the given [param script].
 ## This does [b]not[/b] update the plugin's UI — existing violations remain visible
 ## in the dock until rescanned. [br][br]
-## If [param rule] does not support auto-fixing, this method does nothing.
+## If [param rule] does not support auto-fixing, this method does nothing. [br][br]
+## This method respects ignore settings.
 func fix_script(script: Script, rule: Rule) -> void:
 	var callback: Callable = rule.get_fix().get("callback", Callable())
 	if not callback:

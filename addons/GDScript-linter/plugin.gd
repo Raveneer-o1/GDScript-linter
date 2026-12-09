@@ -18,7 +18,7 @@ const PLUGIN_SETTINGS: StringName = PLUGIN_SETTINGS_ROOT + &"style_guide/"
 const SEVERITY_SETTINGS: StringName = PLUGIN_SETTINGS_ROOT + &"rules_warnings/"
 const RULES_SETTINGS_SUB: StringName = PLUGIN_SETTINGS_ROOT + &"rules"
 ## The directories defined by this setting will be ignored by the linter.
-const DIR_IGNORE_SETTING: StringName = PLUGIN_SETTINGS + &"ignore_directories"
+#const DIR_IGNORE_SETTING: StringName = PLUGIN_SETTINGS + &"ignore_directories"
 const ROOT_INDEX_SETTING: StringName = PLUGIN_SETTINGS + &"grouping_value"
 ## List of available severity settings.
 ## Prefer using dedicated constants rather than spelling the names.
@@ -33,7 +33,6 @@ const SEVERITY_NOTE = &"Note"
 const SEVERITY_WARNING = &"Warning"
 const SEVERITY_ERROR = &"Error"
 const SEVERITY_AUTO_FIX = &"Auto fix"
-const IGNORE_MEMBERS_SETTING = PLUGIN_SETTINGS + &"ignore_metadata"
 
 const _STYLE_SCANNER = preload("./main/style_scanner.tscn")
 const _ICON = preload("./icon.png")
@@ -43,7 +42,7 @@ signal cleanup_triggered
 func _enter_tree() -> void:
 	instance = self
 	_find_folder()
-	_init_settings()
+	#_init_settings()
 	_create_new_dock()
 	_add_rule_settings()
 	root_node.scan_files.call_deferred()
@@ -55,11 +54,7 @@ func _find_folder() -> void:
 	var last_slice := path.get_slice("/", slice_count - 1)
 	plugin_folder = path.trim_suffix(last_slice)
 
-func _init_settings() -> void:
-	var settings := EditorInterface.get_editor_settings()
-	if not settings.has_setting(DIR_IGNORE_SETTING):
-		settings.set_setting(DIR_IGNORE_SETTING, ["res://addons"])
-		settings.set_initial_value(DIR_IGNORE_SETTING, ["res://addons"], true)
+#func _init_settings() -> void:
 
 func _init_saver() -> void:
 	_saver = SaveReactor.new(self)

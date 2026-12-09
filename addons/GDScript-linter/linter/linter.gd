@@ -4,7 +4,10 @@ extends Node
 #const _IGNORE = ["addons"]
 
 const Plugin = preload("../plugin.gd")
+const IgnoreManager = preload("../main/ignore_manager.gd")
 const Rule = preload("rule.gd")
+
+@onready var ignore_manager: IgnoreManager = $"../AutoFixer/IgnoreManager"
 
 ## Main entry point for the linter. Recursively processes all files and directories
 ## except those skipped by the editor settings
@@ -42,34 +45,6 @@ func _init_rules() -> void:
 		if not (s as Script).can_instantiate(): continue
 		add_child(s.new())
 
-func _get_ignored_directories() -> Array:
-	var editor_setting: Array = EditorInterface.get_editor_settings().get_setting(
-		Plugin.DIR_IGNORE_SETTING
-	)
-	_clean_directories_list(editor_setting)
-	return editor_setting
-
-func _clean_directories_list(arr: Array) -> void:
-	var indexes_to_remove: Array[int] = []
-	for i in range(arr.size()):
-		var dir := DirAccess.open(arr[i])
-		if dir:
-			# Normalize technically valid but oddly formatted paths,
-			# since directory comparisons are performed as raw string comparisons.
-			arr[i] = dir.get_current_dir()
-			continue
-		
-		#arr[i] = _fix_attempt(arr[i])
-		#if not arr[i]: indexes_to_remove.append(i)
-		
-		indexes_to_remove.append(i)
-	
-	# technically this allows for faster array modifications
-	indexes_to_remove.reverse()
-	
-	for i in indexes_to_remove:
-		arr.remove_at(i)
-
 #func _fix_attempt(s: String) -> String:
 	#DirAccess.dir_exists_absolute(arr[i])
 
@@ -82,13 +57,8 @@ func _go_through_directory(path: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	dir.list_dir_begin()
 	var next := dir.get_next()
-	var ignored_dirs := _get_ignored_directories()
-	ignored_dirs = ignored_dirs.map(
-			func(s: String): 
-				return s.simplify_path()
-	)
 	while next:
-		if path.path_join(next) in ignored_dirs:
+		if ignore_manager.is_ignored_directory(path.path_join(next)):
 			next = dir.get_next()
 			continue
 		if dir.current_is_dir():

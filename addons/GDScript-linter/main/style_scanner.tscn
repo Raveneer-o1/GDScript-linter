@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" uid="uid://bh1k26b43gipo" path="res://addons/GDScript-linter/icons/info.svg" id="6_jshf7"]
 [ext_resource type="Script" uid="uid://cwks4npx0yww" path="res://addons/GDScript-linter/main/ignore_manager.gd" id="7_4th2g"]
 [ext_resource type="Texture2D" uid="uid://d08nkqrxkxi81" path="res://addons/GDScript-linter/icons/disabled.svg" id="7_30xn1"]
+[ext_resource type="Script" uid="uid://xlut545ley" path="res://addons/GDScript-linter/main/dir_ignore_manager.gd" id="14_jshf7"]
+[ext_resource type="Script" uid="uid://cai8r2uod2b0x" path="res://addons/GDScript-linter/main/file_ignore_manager.gd" id="15_30xn1"]
 
 [node name="StyleScanner" type="VBoxContainer" unique_id=854361769]
 anchors_preset = 15
@@ -125,6 +127,12 @@ script = ExtResource("6_3wfx2")
 
 [node name="IgnoreManager" type="Node" parent="AutoFixer" unique_id=1704804139]
 script = ExtResource("7_4th2g")
+
+[node name="DirIgnoreManager" type="Node" parent="AutoFixer/IgnoreManager" unique_id=1115822795]
+script = ExtResource("14_jshf7")
+
+[node name="FileIgnoreManager" type="Node" parent="AutoFixer/IgnoreManager" unique_id=817208332]
+script = ExtResource("15_30xn1")
 
 [connection signal="pressed" from="HBoxContainer/Rescan_Button" to="." method="_on_rescan_button_pressed"]
 [connection signal="pressed" from="HBoxContainer/ReloadRules_Button" to="." method="_on_reload_rules_button_pressed"]
