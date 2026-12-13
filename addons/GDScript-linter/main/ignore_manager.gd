@@ -75,7 +75,11 @@ func _init_dir_setting() -> void:
 	var settings := EditorInterface.get_editor_settings()
 	if not settings.has_setting(DIR_IGNORE_SETTING):
 		settings.set_setting(DIR_IGNORE_SETTING, ["res://addons"])
-		#settings.set_initial_value(DIR_IGNORE_SETTING, ["res://addons"], true)
+	SettingsDocs.set_editor_setting_desc(
+		DIR_IGNORE_SETTING,
+		"Listed directoris and individual files will be ignored by the linter. " + \
+		"This list may contain glob patterns if needed."
+	)
 
 func _init_file_setting() -> void:
 	var settings := EditorInterface.get_editor_settings()
