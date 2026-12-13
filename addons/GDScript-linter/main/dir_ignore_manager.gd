@@ -29,7 +29,10 @@ func _dirs_to_glob(arr: Array) -> void:
 			continue
 		var str := arr[i] as String
 		if FileAccess.file_exists(str):
-			continue
+			# if the file with such name exists, add the item to ignore it specifically
+			# as well as directories with the same name.
+			# the item is appnded at the end so 'i' is still going through the same items.
+			arr.append(str)
 		if not str.ends_with("*"):
 			arr[i] = str.path_join("*")
 	
