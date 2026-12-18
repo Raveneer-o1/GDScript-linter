@@ -29,6 +29,7 @@ func add_items(arr: Array[Dictionary]) -> void:
 func _add_item(dict: Dictionary) -> void:
 	var current_item := _create_item(dict)
 	for key in dict:
+		if (key as String).begins_with("."): continue
 		_populate_item(current_item, key, dict)
 		_add_ignore_checkbox(current_item, dict)
 
@@ -37,11 +38,17 @@ func _add_ignore_checkbox(current_item: TreeItem, dict: Dictionary) -> void:
 	if index < 0:
 		push_error("Invalid titles structure")
 		return
+	var rule_name := (dict[".rule"] as Plugin.Rule).get_rule_name()
 	current_item.set_cell_mode(index, TreeItem.CELL_MODE_CHECK)
 	current_item.set_editable(index, true)
+	current_item.set_metadata(index, rule_name)
 	current_item.set_checked(
 		index,
-		auto_fixer.ignore_manager.is_ignored_file(dict["file"], dict["member"])
+		auto_fixer.ignore_manager.is_ignored_file(
+			dict["file"], 
+			dict["member"], 
+			rule_name
+		)
 	)
 
 func _populate_item(current_item: TreeItem, key: String, dict: Dictionary) -> void:
@@ -55,6 +62,7 @@ func _populate_item(current_item: TreeItem, key: String, dict: Dictionary) -> vo
 		if style_scanner.auto_fixer.ignore_manager.is_ignored_file(
 			dict.get("file", ""), 
 			dict.get("member", ""),
+			(dict[".rule"] as Plugin.Rule).get_rule_name()
 		):
 			severity = Plugin.SEVERITY_DISABLED
 		current_item.set_metadata(

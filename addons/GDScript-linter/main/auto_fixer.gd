@@ -24,7 +24,7 @@ func fix_script(script: Script, rule: Rule) -> void:
 		return
 	var violations := rule.get_violations(script, rule.get_editor_setting())
 	for violation in violations:
-		if not _is_ignored(script, violation):
+		if not _is_ignored(script, violation, rule.get_rule_name()):
 			callback.call(script, violation)
 
 ## Registers the provided auto‑fix [param callback] for the given tree [param item].
@@ -93,9 +93,9 @@ func _get_script(item: TreeItem) -> Script:
 	if script is not Script: return
 	return script
 
-func _is_ignored(script: Script, violation: Dictionary) -> bool:
+func _is_ignored(script: Script, violation: Dictionary, rule_name: String) -> bool:
 	var member: String = violation.get("member", "")
 	if not member: 
 		push_error("Member if not defined")
 		return true
-	return ignore_manager.is_ignored(script, member)
+	return ignore_manager.is_ignored(script, member, rule_name)

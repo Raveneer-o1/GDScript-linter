@@ -84,6 +84,7 @@ func _get_fix_callback() -> Callable:
 ## [br][code]description[/code]: Description of the violation.
 ## This text is written to the linter results, not as an editor description.
 ## [br][code]fix[/code]: Dictionary defining the autiomatic fix
+## [br][code].rule[/code]: Reference to this object
 ## (see [method get_fix])
 func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 	if not s: return [] as Array[Dictionary]
@@ -98,6 +99,7 @@ func get_violations(s: Script, setting: Variant) -> Array[Dictionary]:
 			"file": s.resource_path,
 			"severity": get_severity(),
 			"fix": fix,
+			".rule": self,
 		})
 	return result
 

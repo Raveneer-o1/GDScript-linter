@@ -90,7 +90,11 @@ func _update_ignore() -> void:
 		return
 	var member := item.get_text(member_col)
 	var script := auto_fixer._get_script(item)
-	auto_fixer.ignore_manager.set_ignored(script, member, value)
+	var rule_name: Variant = item.get_metadata(col)
+	if rule_name is not String:
+		push_error("Invalid metadata")
+		return
+	auto_fixer.ignore_manager.set_ignored(script, member, rule_name, value)
 
 func _on_tree_button_clicked(
 	item: TreeItem, 

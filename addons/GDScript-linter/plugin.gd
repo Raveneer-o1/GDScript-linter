@@ -12,6 +12,7 @@ const Plugin = preload("./plugin.gd")
 const StyleScanner = preload("./main/style_scanner.gd")
 const SettingsDocs = preload("./settings_description/editor_settings_description.gd")
 const SaveReactor = preload("./main/save_reactor.gd")
+const Rule = preload("./linter/rule.gd")
 
 const PLUGIN_SETTINGS_ROOT: StringName = &"style_plugin/"
 const PLUGIN_SETTINGS: StringName = PLUGIN_SETTINGS_ROOT + &"style_guide/"

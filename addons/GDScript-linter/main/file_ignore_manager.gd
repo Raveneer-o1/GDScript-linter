@@ -9,6 +9,8 @@ const IgnoreManager = preload("./ignore_manager.gd")
 
 var ignores: Dictionary[String, bool]
 
+## Returns the UID for [param file] if it is a script with an associated UID.
+## Otherwise, returns an empty string.
 func get_uid_if_valid_script(file: String) -> String:
 	if not FileAccess.file_exists(file):
 		push_warning("file '%s' does not exist" % file)
@@ -22,15 +24,21 @@ func get_uid_if_valid_script(file: String) -> String:
 		return ""
 	return uid
 
-func get_key(script: Script, member: String) -> String:
+## Returns the formatted key for the [member ignores] dictionary and the
+## ignore file entry.
+func get_key(script: Script, member: String, rule_name: String) -> String:
 	var key: String = ResourceUID.path_to_uid(script.resource_path)
 	if key == script.resource_path:
 		push_error("%s doesn't have an associated UID" % script.resource_path)
 		return ""
-	return get_key_string(key, member)
+	return get_key_string(key, member, rule_name)
 
-func get_key_string(uid: String, member: String) -> String:
-	return uid + " " + member
+## Equivalent to:
+## [codeblock]
+## uid + " " + member + " " + rule_name
+## [/codeblock]
+func get_key_string(uid: String, member: String, rule_name: String) -> String:
+	return uid + " " + member + " " + rule_name
 
 func read_file() -> void:
 	var file := get_ignore_file()

@@ -24,43 +24,44 @@ func is_file_in_ignored_directory(path: String) -> bool:
 ## Marks the given [param member] of [param script] as ignored by the linter
 ## when [param value] is [code]true[/code], or removes the ignore status when
 ## [param value] is [code]false[/code].
-func set_ignored(script: Script, member: String, value: bool) -> void:
+func set_ignored(script: Script, member: String, rule_name: String, value: bool) -> void:
 	if not script: return
-	var key := file_ignore_manager.get_key(script, member)
-	if not key: return
-	file_ignore_manager.ignores[key] = value
+	var key := file_ignore_manager.get_key(script, member, rule_name)
+	_set_ignored(key, value)
 
 ## Marks the given [param member] of [param script] as ignored by the linter
 ## when [param value] is [code]true[/code], or removes the ignore status when
 ## [param value] is [code]false[/code].
-func set_ignored_file(file: String, member: String, value: bool) -> void:
+func set_ignored_file(file: String, member: String, rule_name: String, value: bool) -> void:
 	var uid := file_ignore_manager.get_uid_if_valid_script(file)
 	if not uid:
 		return
-	file_ignore_manager.ignores[file_ignore_manager.get_key_string(uid, member)] = value
+	var key := file_ignore_manager.get_key_string(uid, member, rule_name)
+	_set_ignored(key, value)
+
+func _set_ignored(key: String, value: bool) -> void:
+	if not key: return
+	file_ignore_manager.ignores[key] = value
+	_save_file()
 
 ## Returns whether the given [param member] of [param script] should be ignored
 ## by the linter. [br][br]
 ## Any invalid input returns [code]true[/code] (i.e., if the arguments
-## are invalid, the linter should ignore the member)[br][br]
-## See also: [method is_ignored_file].
-func is_ignored(script: Script, member: String) -> bool:
-	var key := file_ignore_manager.get_key(script, member)
+## are invalid, the linter should ignore the member)
+func is_ignored(script: Script, member: String, rule_name: String) -> bool:
+	var key := file_ignore_manager.get_key(script, member, rule_name)
 	if not key:
 		return true
 	return file_ignore_manager.ignores.get(key, false)
 
-## Returns whether the specified [param member] in the given [param file] should be
-## ignored by the linter. [br][br]
-## Functionally similar to [method is_ignored], but accepts a [String] path and is
-## faster when the script is not already loaded, because it does not load the
-## resource from disk.
-func is_ignored_file(file: String, member: String) -> bool:
+func is_ignored_file(file: String, member: String, rule_name: String) -> bool:
 	var uid := file_ignore_manager.get_uid_if_valid_script(file)
 	if not uid:
 		return true
-	return file_ignore_manager.ignores.get(file_ignore_manager.get_key_string(uid, member), false)
-
+	return file_ignore_manager.ignores.get(
+			file_ignore_manager.get_key_string(uid, member, rule_name), 
+			false
+	)
 
 func _ready() -> void:
 	Plugin.instance.cleanup_triggered.connect(_save_file)
