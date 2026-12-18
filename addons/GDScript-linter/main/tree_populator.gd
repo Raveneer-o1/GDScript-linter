@@ -12,6 +12,9 @@ const StyleScanner = preload("./style_scanner.gd")
 
 var _file_to_item: Dictionary[String, TreeItem]
 
+## Defines the titles available as sorting keys.
+## Additional titles can be added to the tree via [method _get_titles], but
+## values not present in this constant cannot be sorted by.
 const DEFAULT_TITLES = ["file", "line", "member", "description"]
 const WIDTHS = [150, -80, 50, 100, -20, -20]
 const _ROOT_INDEX = 0
@@ -65,6 +68,13 @@ func _populate_item(current_item: TreeItem, key: String, dict: Dictionary) -> vo
 			(dict[".rule"] as Plugin.Rule).get_rule_name()
 		):
 			severity = Plugin.SEVERITY_DISABLED
+		current_item.set_tooltip_text(
+			i, 
+			_get_severity_description(
+				(dict[".rule"] as Plugin.Rule).get_rule_name(), 
+				severity
+			)
+		)
 		current_item.set_metadata(
 			i,
 			severity
@@ -75,6 +85,20 @@ func _populate_item(current_item: TreeItem, key: String, dict: Dictionary) -> vo
 		return
 	if i < 0: return
 	current_item.set_text(i, str(dict.get(key, "")))
+
+func _get_severity_description(rule: String, severity: StringName) -> String:
+	match severity:
+		Plugin.SEVERITY_AUTO_FIX:
+			return rule + ": The violations will be fixed on file save"
+		Plugin.SEVERITY_DISABLED:
+			return rule + ": The violations is ignored"
+		Plugin.SEVERITY_WARNING:
+			return rule + ": The violations is treated as warning"
+		Plugin.SEVERITY_ERROR:
+			return rule + ": The violations is treated as error"
+		Plugin.SEVERITY_NOTE:
+			return rule + ": The violations is treated as information"
+	return rule
 
 func _create_item(dict: Dictionary) -> TreeItem:
 	var root_item := _get_root_entry(str(dict.get(_get_root_title(), "")))

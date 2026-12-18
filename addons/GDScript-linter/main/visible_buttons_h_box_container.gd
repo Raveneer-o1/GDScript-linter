@@ -88,25 +88,36 @@ func update_buttons() -> void:
 	$DisabledButton.set_pressed_no_signal(not get_setting_value(Plugin.SEVERITY_DISABLED))
 
 func _on_error_button_toggled(toggled_on: bool) -> void:
+	const OFF_TOOLTIP = "Hide violations maked as errors"
+	const ON_TOOLTIP = "Show violations maked as errors"
 	var editor_settings := EditorInterface.get_editor_settings()
 	editor_settings.set_setting(ERROR_EDITOR_SETTINGS, not toggled_on)
-
+	$ErrorButton.tooltip_text = ON_TOOLTIP if toggled_on else OFF_TOOLTIP
 
 func _on_warning_button_toggled(toggled_on: bool) -> void:
+	const OFF_TOOLTIP = "Hide violations maked as warnings"
+	const ON_TOOLTIP = "Show violations maked as warnings"
 	var editor_settings := EditorInterface.get_editor_settings()
 	editor_settings.set_setting(WARNING_EDITOR_SETTINGS, not toggled_on)
-
+	$WarningButton.tooltip_text = ON_TOOLTIP if toggled_on else OFF_TOOLTIP
 
 func _on_note_button_toggled(toggled_on: bool) -> void:
+	const OFF_TOOLTIP = "Hide violations maked as notes"
+	const ON_TOOLTIP = "Show violations maked as notes"
 	var editor_settings := EditorInterface.get_editor_settings()
 	editor_settings.set_setting(NOTE_EDITOR_SETTINGS, not toggled_on)
-
+	$NoteButton.tooltip_text = ON_TOOLTIP if toggled_on else OFF_TOOLTIP
 
 func _on_info_button_toggled(toggled_on: bool) -> void:
+	const OFF_TOOLTIP = "Hide members to be fixed on save"
+	const ON_TOOLTIP = "Show members to be fixed on save"
 	var editor_settings := EditorInterface.get_editor_settings()
 	editor_settings.set_setting(INFO_EDITOR_SETTINGS, not toggled_on)
-
+	$InfoButton.tooltip_text = ON_TOOLTIP if toggled_on else OFF_TOOLTIP
 
 func _on_disabled_button_toggled(toggled_on: bool) -> void:
+	const OFF_TOOLTIP = "Hide ignored members"
+	const ON_TOOLTIP = "Show ignored members"
 	var editor_settings := EditorInterface.get_editor_settings()
 	editor_settings.set_setting(DISABLE_EDITOR_SETTINGS, not toggled_on)
+	$DisabledButton.tooltip_text = ON_TOOLTIP if toggled_on else OFF_TOOLTIP
