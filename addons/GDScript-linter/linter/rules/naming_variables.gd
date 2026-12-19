@@ -11,7 +11,13 @@ func _get_object_name(object: Variant) -> String:
 	return object["name"] as String
 
 func _get_script_objects(script: Script) -> Array:
-	return script.get_script_property_list()
+	var result := []
+	for prop in script.get_script_property_list():
+		# get_script_property_list() returns e.g. file name
+		# so we need to filter things out
+		if prop.get("type", TYPE_NIL) != TYPE_NIL:
+			result.append(prop)
+	return result
 
 func _get_line(script: Script, object: Variant) -> int:
 	var object_name := _get_object_name(object)
