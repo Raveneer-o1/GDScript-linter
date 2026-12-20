@@ -33,7 +33,8 @@ func get_rules_list() -> Array[Dictionary]:
 	return result
 
 func _init_rules() -> void:
-	var folder = Plugin.plugin_folder.path_join("linter/rules")
+	_remove_rule_instances()
+	var folder := Plugin.plugin_folder.path_join("linter/rules")
 	#var folder = "linter/rules"
 	var dir := DirAccess.open(folder)
 	for f in dir.get_files():
@@ -45,8 +46,10 @@ func _init_rules() -> void:
 		if not (s as Script).can_instantiate(): continue
 		add_child(s.new())
 
-#func _fix_attempt(s: String) -> String:
-	#DirAccess.dir_exists_absolute(arr[i])
+func _remove_rule_instances() -> void:
+	for c in get_children():
+		if c is Rule:
+			c.free()
 
 func _go_through_directory(path: String) -> Array[Dictionary]:
 	var dir := DirAccess.open(path)

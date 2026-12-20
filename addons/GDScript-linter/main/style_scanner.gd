@@ -117,6 +117,8 @@ func _on_tree_column_title_clicked(column: int, mouse_button_index: int) -> void
 	scan_files()
 
 func _on_reload_rules_button_pressed() -> void:
+	linter._init_rules()
+	Plugin.instance._add_rule_settings()
 	tree_populator._init_tree()
 	scan_files()
 
