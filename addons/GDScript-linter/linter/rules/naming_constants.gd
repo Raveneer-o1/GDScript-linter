@@ -11,7 +11,12 @@ func _get_object_name(object: Variant) -> String:
 	return object as String
 
 func _get_script_objects(script: Script) -> Array:
-	return script.get_script_constant_map().keys()
+	var result := []
+	for k in script.get_script_constant_map().keys():
+		# This excludes double-spaces, should probably pre-format the thing
+		if script.source_code.contains("const " + k):
+			result.append(k)
+	return result
 
 func _get_line(script: Script, object: Variant) -> int:
 	var object_name := _get_object_name(object)
